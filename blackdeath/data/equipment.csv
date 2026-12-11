@@ -308,4 +308,52 @@ Blighted Cloister,B5,Main List,Item,Shield,10,,,,,,,,Held Item,,"Improve this fi
 Blighted Cloister,B5,Main List,Item,Cloister Icon,25,,,,,,,,Held Item,0-1,"While this fighter is on the battlefield, you can re-roll flee tests. You can re-roll Willpower tests made by friendly fighters while they are within 12"" of this fighter and this fighter is visible to them.",Blighted Cloister|Cloister Icon
 Blighted Cloister,B5,Dreg List,Ranged Weapon,Blowpipe,16,"12""",1,-,1,d3,Poison,,,,,Blighted Cloister|Blowpipe
 Blighted Cloister,B5,Dreg List,Ranged Weapon,Sling,14,"16""",1,-,1,d3,-,,,,,Blighted Cloister|Sling
+Nachtwraiths,N1,Wraith List,Melee Weapon,Axe,16,,3,-1,1,d3,Off-hand,,,,,Nachtwraiths|Axe
+Nachtwraiths,N1,Wraith List,Melee Weapon,Club/Mace/Hammer,14,,3,-,1,d3,"Bludgeon, Off-hand",,,,,Nachtwraiths|Club/Mace/Hammer
+Nachtwraiths,N1,Wraith List,Melee Weapon,Dagger,10,,3,-,1,d3,Off-hand,,,,,Nachtwraiths|Dagger
+Nachtwraiths,N1,Wraith List,Melee Weapon,Flail,14,,3,-,1,d3,"Off-hand, Wrap",,,,,Nachtwraiths|Flail
+Nachtwraiths,N1,Wraith List,Melee Weapon,Great Club/Warhammer,38,,3,-1,2,d3+1,"Bludgeon, Two-handed, Unwieldy",,,,,Nachtwraiths|Great Club/Warhammer
+Nachtwraiths,N1,Wraith List,Melee Weapon,Heavy Axe,42,,3,-2,2,d3+1,"Two-handed, Unwieldy",,,,,Nachtwraiths|Heavy Axe
+Nachtwraiths,N1,Wraith List,Melee Weapon,Heavy Flail,38,,3,-1,2,d3+1,"Two-handed, Unwieldy, Wrap",,,,,Nachtwraiths|Heavy Flail
+Nachtwraiths,N1,Wraith List,Melee Weapon,Scythe,22,,3,-,1,d3+1,"Sweep, Two-handed",,,,,Nachtwraiths|Scythe
+Nachtwraiths,N1,Wraith List,Melee Weapon,Spear,16,,3,-,1,d3,"Brace, Polearm, Two-handed",,,,,Nachtwraiths|Spear
+Nachtwraiths,N1,Wraith List,Melee Weapon,Sword,18,,3,-,1,d3,"Guard, Off-hand",,,,,Nachtwraiths|Sword
+Nachtwraiths,N1,Wraith List,Melee Weapon,Zweihander,42,,3,-1,2,d3+1,"Guard, Two-handed, Unwieldy",,,,,Nachtwraiths|Zweihander
+Nachtwraiths,N1,Wraith List,Ranged Weapon,Cursed Crossbow,30,"20""",1,-1,1,d6,"Arcane, Rare 0-5, Reload, Two-handed",,,0-5,,Nachtwraiths|Cursed Crossbow
+Nachtwraiths,N1,Wraith List,Item,Spectral Banner,25,,,,,,,,Held Item,0-1,"While this fighter is on the battlefield, you can re-roll flee tests. You can re-roll Willpower tests made by friendly fighters while they are within 12"" of this fighter and this fighter is visible to them.",Nachtwraiths|Spectral Banner
+Nachtwraiths,N1,Champion List,Item,Cursed Candelabra,15,,,,,,,,Held Item,0-1,"Human and Demi-human fighters cannot heal while they are within 6"" of any fighters equipped with this item.",Nachtwraiths|Cursed Candelabra
+Nachtwraiths,N1,Champion List,Item,Dark Hourglass,30,,,,,,,,Item,0-1,"Once per battle, this fighter can use this item during their activation. If they do so, they can make 1 additional move.",Nachtwraiths|Dark Hourglass
+Nachtwraiths,N1,Champion List,Item,Ensorcelled Bell,10,,,,,,,,Item,0-1,"Once per battle, you can re-roll a miscast roll made for this fighter.",Nachtwraiths|Ensorcelled Bell
+Nachtwraiths,N1,Champion List,Item,Grimoire,15,,,,,,,,Item,0-1,"Once per battle, after this fighter has made a casting roll, you can re-roll the casting roll.",Nachtwraiths|Grimoire
+Nachtwraiths,N1,Champion List,Item,Twilight Lantern,4,,,,,,,,Held Item,,Worsen the Armour value of enemy Human and Demi-human fighters by 1 while they are engaged with any fighters equipped with this item.,Nachtwraiths|Twilight Lantern
+Nachtwraiths,N1,Champion List,Item,Warding Wisps,10,,,,,,,,Item,,"Once per battle, you can re-roll an armour roll made for this fighter.",Nachtwraiths|Warding Wisps
+Nachtwraiths,N2,Champion List,Item,Cursed Candelabra,15,,,,,,,,Held Item,0-1,"Human and Demi-human fighters cannot heal while they are within 6"" of any fighters equipped with this item.",Nachtwraiths|Cursed Candelabra
+Nachtwraiths,N2,Champion List,Item,Dark Hourglass,30,,,,,,,,Item,0-1,"Once per battle, this fighter can use this item during their activation. If they do so, they can make 1 additional move.",Nachtwraiths|Dark Hourglass
+Nachtwraiths,N2,Champion List,Item,Ensorcelled Bell,10,,,,,,,,Item,0-1,"Once per battle, you can re-roll a miscast roll made for this fighter.",Nachtwraiths|Ensorcelled Bell
+Nachtwraiths,N2,Champion List,Item,Grimoire,15,,,,,,,,Item,0-1,"Once per battle, after this fighter has made a casting roll, you can re-roll the casting roll.",Nachtwraiths|Grimoire
+Nachtwraiths,N2,Champion List,Item,Twilight Lantern,4,,,,,,,,Held Item,,Worsen the Armour value of enemy Human and Demi-human fighters by 1 while they are engaged with any fighters equipped with this item.,Nachtwraiths|Twilight Lantern
+Nachtwraiths,N2,Champion List,Item,Warding Wisps,10,,,,,,,,Item,,"Once per battle, you can re-roll an armour roll made for this fighter.",Nachtwraiths|Warding Wisps
+Nachtwraiths,N2,Practitioner List,Melee Weapon,Arcane Staff,10,,2,-,1,d3,"Arcane, Off-hand",,,,,Nachtwraiths|Arcane Staff
+Nachtwraiths,N2,Practitioner List,Melee Weapon,Ensorcelled Weapon,26,,3,-1,1,d3,Arcane,,,,,Nachtwraiths|Ensorcelled Weapon
+Nachtwraiths,N3,Wraith List,Melee Weapon,Axe,16,,3,-1,1,d3,Off-hand,,,,,Nachtwraiths|Axe
+Nachtwraiths,N3,Wraith List,Melee Weapon,Club/Mace/Hammer,14,,3,-,1,d3,"Bludgeon, Off-hand",,,,,Nachtwraiths|Club/Mace/Hammer
+Nachtwraiths,N3,Wraith List,Melee Weapon,Dagger,10,,3,-,1,d3,Off-hand,,,,,Nachtwraiths|Dagger
+Nachtwraiths,N3,Wraith List,Melee Weapon,Flail,14,,3,-,1,d3,"Off-hand, Wrap",,,,,Nachtwraiths|Flail
+Nachtwraiths,N3,Wraith List,Melee Weapon,Great Club/Warhammer,38,,3,-1,2,d3+1,"Bludgeon, Two-handed, Unwieldy",,,,,Nachtwraiths|Great Club/Warhammer
+Nachtwraiths,N3,Wraith List,Melee Weapon,Heavy Axe,42,,3,-2,2,d3+1,"Two-handed, Unwieldy",,,,,Nachtwraiths|Heavy Axe
+Nachtwraiths,N3,Wraith List,Melee Weapon,Heavy Flail,38,,3,-1,2,d3+1,"Two-handed, Unwieldy, Wrap",,,,,Nachtwraiths|Heavy Flail
+Nachtwraiths,N3,Wraith List,Melee Weapon,Scythe,22,,3,-,1,d3+1,"Sweep, Two-handed",,,,,Nachtwraiths|Scythe
+Nachtwraiths,N3,Wraith List,Melee Weapon,Spear,16,,3,-,1,d3,"Brace, Polearm, Two-handed",,,,,Nachtwraiths|Spear
+Nachtwraiths,N3,Wraith List,Melee Weapon,Sword,18,,3,-,1,d3,"Guard, Off-hand",,,,,Nachtwraiths|Sword
+Nachtwraiths,N3,Wraith List,Melee Weapon,Zweihander,42,,3,-1,2,d3+1,"Guard, Two-handed, Unwieldy",,,,,Nachtwraiths|Zweihander
+Nachtwraiths,N3,Wraith List,Ranged Weapon,Cursed Crossbow,30,"20""",1,-1,1,d6,"Arcane, Rare 0-5, Reload, Two-handed",,,0-5,,Nachtwraiths|Cursed Crossbow
+Nachtwraiths,N3,Wraith List,Item,Spectral Banner,25,,,,,,,,Held Item,0-1,"While this fighter is on the battlefield, you can re-roll flee tests. You can re-roll Willpower tests made by friendly fighters while they are within 12"" of this fighter and this fighter is visible to them.",Nachtwraiths|Spectral Banner
+Nachtwraiths,N4,Wretch List,Melee Weapon,Axe,16,,3,-1,1,d3,Off-hand,,,,,Nachtwraiths|Axe
+Nachtwraiths,N4,Wretch List,Melee Weapon,Club/Mace/Hammer,14,,3,-,1,d3,"Bludgeon, Off-hand",,,,,Nachtwraiths|Club/Mace/Hammer
+Nachtwraiths,N4,Wretch List,Melee Weapon,Sword,18,,3,-,1,d3,"Guard, Off-hand",,,,,Nachtwraiths|Sword
+Nachtwraiths,N4,Wretch List,Melee Weapon,Dagger,10,,3,-,1,d3,Off-hand,,,,,Nachtwraiths|Dagger
+Nachtwraiths,N4,Wretch List,Melee Weapon,Flail,14,,3,-,1,d3,"Off-hand, Wrap",,,,,Nachtwraiths|Flail
+Nachtwraiths,N4,Wretch List,Item,Cursed Candelabra,15,,,,,,,,Held Item,0-1,"Human and Demi-human fighters cannot heal while they are within 6"" of any fighters equipped with this item.",Nachtwraiths|Cursed Candelabra
+Nachtwraiths,N5,Horseman List,Melee Weapon,Scythe,22,,3,-,1,d3+1,"Sweep, Two-handed",,,,,Nachtwraiths|Scythe
+Nachtwraiths,N5,Horseman List,Melee Weapon,Zweihander,42,,3,-1,2,d3+1,"Guard, Two-handed, Unwieldy",,,,,Nachtwraiths|Zweihander
 ,X0,No Equipment,,,,,,,,,,,,,,
