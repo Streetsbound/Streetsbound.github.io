@@ -1,0 +1,139 @@
+id,sucs_id,xcood,ycood,spectral_type,primary_slot,source_file
+Acamar,15,39.543,-38.565,K7V,8,Acamar.yml
+Acubens,23,-52.221,-50.716,M2V,1,Acubens.yml
+Afleir,37,-51.281,-2.977,M6V,1,Afleir.yml
+Aldebaran,59,24.813,-64.414,K5III,5,Aldebaran.yml
+Alioth,73,-58.94,13.908,A0V,2,Alioth.yml
+Alkalurops,75,-35.935,45.191,A7IV,3,Alkalurops.yml
+Alphecca,89,-46.79,61.987,A0V,2,Alphecca.yml
+Altair,97,8.836,13.754,F7III,5,Altair.yml
+Alula Australis,2788,-24.309,-4.696,A7II,8,AlulaAustralis.yml
+Arboris,163,43.158,-51.489,K1IV,5,Arboris.yml
+Ascella,187,20.928,74.397,A4VI,2,Ascella.yml
+Asta,196,4.129,25.543,K2VI,2,Asta.yml
+Athenry,198,17.569,30.974,F8IV,1,Athenry.yml
+Atria,204,-16.034,51.65,K5IV,5,Atria.yml
+Augustine,211,-43.697,-76.821,G4II,6,Augustine.yml
+Avellaneda,218,-57.652,-82.243,K8V,1,Avellaneda.yml
+Azha,229,53.764,-51.489,K8IV,4,Azha.yml
+Bellevue,297,328.026,-57.682,K8V,1,Bellevue.yml
+Berenson,306,-13.703,-71.133,K0V,3,Berenson.yml
+Bex,319,32.245,-46.081,F5V,2,Bex.yml
+Bhaktapur,320,24.475,-78.52,M8V,1,Bhaktapur.yml
+Blue Sava,347,-33.31,-66.814,F8V,4,BlueSava.yml
+Brownsville,406,6.466,-29.788,K3V,2,Brownsville.yml
+Bryant,410,13.177,-13.229,F5IV,4,Bryant.yml
+Caph,466,12.917,-0.564,G5V,3,Caph.yml
+Capolla,467,8.003,-41.409,F6VI,6,Capolla.yml
+Carver V (Liberty 3063+),487,-5.436,-20.722,M5V,5,CarverVLiberty3063.yml
+Castor,492,-40.43,-16.683,K8V,1,Castor.yml
+Chara (Pacifica),522,-29.214,6.414,G2V,3,CharaPacifica.yml
+Chaville,528,17.398,46.931,M9V,1,Chaville.yml
+Connaught,586,-54.292,-40.367,M2V,3,Connaught.yml
+Deneb Algedi,688,41.097,26.058,F6VI,2,DenebAlgedi.yml
+Denebola,690,-37.843,-1.621,K0V,5,Denebola.yml
+Devil's Rock,700,-36.193,-15.302,G1V,2,DevilsRock.yml
+Dieron,714,12.201,14.909,G3V,4,Dieron.yml
+Dromini VI,742,-20.939,66.122,K8IV,6,DrominiVi.yml
+Dyev,760,5.683,40.797,K8III,1,Dyev.yml
+Elgin (Chisholm 2878-),545,1.54,-50.974,G1V,2,ElginChisholm2878.yml
+Elix,791,45.701,71.019,F5V,4,Elix.yml
+Epsilon Eridani,813,18.35,-21.248,K2IV,4,EpsilonEridani.yml
+Errai,820,52.512,3.478,M6IV,2,Errai.yml
+Fletcher (CC),882,46.777,-23.569,G4V,7,FletcherCc.yml
+Fletcher (FWL),883,-67.732,-209.973,G2IV,2,FletcherFwl.yml
+Fomalhaut,891,20.928,5.382,A3V,3,Fomalhaut.yml
+Galatea,918,-53.775,34.077,F8II,6,Galatea.yml
+Gan Singh,933,41.613,-79.668,F5VII,4,GanSingh.yml
+Genoa,946,39.026,-59.756,M9III,4,Genoa.yml
+Graham IV,990,-23.526,-10.386,G2V,4,GrahamIv.yml
+Haddings,1029,-44.033,13.933,G4V,2,Haddings.yml
+Hall,1041,-13.961,-44.251,K0V,3,Hall.yml
+Hamilton (FWL),1047,-35.677,-81.311,K4V,1,HamiltonFwl.yml
+Hamilton (LC),1048,-150.76,222.0,M1V,1,HamiltonLc.yml
+Hechnar,1077,-16.84,-26.076,G2V,2,Hechnar.yml
+Helen,1084,57.454,10.034,M0V,5,Helen.yml
+Hsien,1146,5.683,-54.334,G0V,1,Hsien.yml
+Imbros III,1189,-2.077,34.077,M5V,3,ImbrosIii.yml
+Inglesmond,1819,33.896,33.94,G0V,2,Inglesmond.yml
+Ingress,1200,49.622,-18.661,G6V,4,Ingress.yml
+Irian,1210,-46.531,-56.396,G5III,3,Irian.yml
+Kawich,1314,53.764,-29.514,M0V,2,Kawich.yml
+Keid,1320,3.096,-10.127,G6IV,5,Keid.yml
+Kervil,1334,34.119,45.961,K3V,2,Kervil.yml
+Killbourn,1353,-5.084,13.109,K1V,2,Killbourn.yml
+Ko,1382,-18.105,43.9,G6IV,2,Ko.yml
+Kristiandsund,1417,-9.194,-83.56,K8V,1,Kristiandsund.yml
+Kuzuu,1429,23.011,66.624,K6V,1,Kuzuu.yml
+Kyrkbacken,1435,3.417,-94.298,G2V,2,Kyrkbacken.yml
+La Blon,1436,-31.803,72.852,G2V,3,LaBlon.yml
+Lambrecht,1447,13.435,57.597,G6IV,1,Lambrecht.yml
+Liao (Cynthiana 2202-),641,34.29,-68.578,K8V,3,LiaoCynthiana2202.yml
+Lipton,1500,-33.864,6.414,G5V,3,Lipton.yml
+Lockdale,1505,40.275,2.57,F2V,4,Lockdale.yml
+Lone Star,1514,-4.656,50.416,K8V,5,LoneStar.yml
+Lyons,1547,-23.01,38.727,F8V,2,Lyons.yml
+Mandal,1582,-8.766,-55.98,K1V,2,Mandal.yml
+Manennaia,1587,27.682,-89.515,K7V,1,Manennaia.yml
+Marcus,1605,-58.94,-15.558,G1IV,4,Marcus.yml
+Menkalinan,1675,-0.006,-70.618,G9V,2,Menkalinan.yml
+Menkent,1678,-38.289,22.951,K0IV,2,Menkent.yml
+Miyazaki,1730,51.427,57.508,G1V,4,Miyazaki.yml
+Mizar,1731,-54.548,20.628,A2V,6,Mizar.yml
+Moore,1754,5.683,64.061,K5V,3,Moore.yml
+Muphrid,1773,-27.402,15.207,G8V,2,Muphrid.yml
+Myrvoll,1783,-17.664,-88.598,F6V,3,Myrvoll.yml
+Nai-Stohl,1791,1.5,72.395,K9V,1,NaiStohl.yml
+Nanking,1797,22.742,-51.745,G1V,4,Nanking.yml
+Nashira,1801,47.655,33.587,K5IV,2,Nashira.yml
+New Canton,1821,8.269,-72.946,F2V,3,NewCanton.yml
+New Dallas,1825,-54.993,-25.456,K8VI,2,NewDallas.yml
+New Earth (Tau Ceti 2116-),2499,-12.415,3.055,F0V,4,NewEarthTauCeti2116.yml
+New Home,1835,7.229,-12.715,G4IV,1,NewHome.yml
+New Stevens,1853,22.346,-6.068,K6V,1,NewStevens.yml
+Ningpo,1873,54.279,-66.743,G2III,4,Ningpo.yml
+Nirasaki,1878,34.378,19.339,F3IV,1,Nirasaki.yml
+Nopah,1890,57.123,-33.649,G6IV,7,Nopah.yml
+Northwind,1896,34.118,-2.891,G2IV,2,Northwind.yml
+Nusakan,1914,-34.772,43.29,K0V,3,Nusakan.yml
+Oliver,1940,-31.803,-7.025,M5V,1,Oliver.yml
+Outreach,1964,-3.109,-34.688,K9V,2,Outreach.yml
+Pike IV,2028,20.153,39.24,K9IV,4,PikeIv.yml
+Pleione,2040,51.435,-79.668,M8VI,3,Pleione.yml
+Pliska,2041,-48.314,-65.598,F0V,4,Pliska.yml
+Pollux,2049,-31.545,-15.558,G4V,3,Pollux.yml
+Procyon,2073,-5.043,-11.064,F5V,3,Procyon.yml
+Quentin,2094,46.002,12.361,K9IV,7,Quentin.yml
+Rigil Kentarus,2156,-2.852,2.54,G8V,2,RigilKentarus.yml
+Rocky,2168,-16.688,24.716,M0V,1,Rocky.yml
+Ruchbah,2188,57.383,-22.794,F0VI,1,Ruchbah.yml
+Sabik,2201,-12.675,57.082,A2V,9,Sabik.yml
+Saffel,2207,25.586,11.846,K3VI,3,Saffel.yml
+Saiph,2209,4.644,-68.03,K2V,2,Saiph.yml
+Shensi,2302,53.764,-92.524,F6V,3,Shensi.yml
+Sheratan,2304,40.84,-21.506,K5V,5,Sheratan.yml
+Sirius,2347,-2.562,-7.86,A1V,6,Sirius.yml
+Skondia,2355,-31.803,55.527,F6V,2,Skondia.yml
+Skye,2357,-57.009,51.376,G8V,4,Skye.yml
+Small World,2361,51.693,-7.025,M5V,5,SmallWorld.yml
+Styx,2428,25.844,25.543,F8IV,1,Styx.yml
+Summer,2434,-44.468,26.058,M4V,1,Summer.yml
+Syrma,2459,-57.92,39.147,F6V,4,Syrma.yml
+Talitha,2470,-34.132,-34.688,G1V,2,Talitha.yml
+Tall Trees,2471,0.767,-66.743,M2IV,8,TallTrees.yml
+Telos IV,2512,43.942,40.273,K7IV,4,TelosIv.yml
+Terra,2371,0.0,0.0,G2V,3,Terra.yml
+Terra Firma,2518,22.495,-33.623,G8V,2,TerraFirma.yml
+Thorin,2536,-23.526,7.961,G7V,5,Thorin.yml
+Tyrfing,2464,-33.118,-28.321,F6V,5,Tyrfing.yml
+Unukalhai,2633,-46.273,69.75,K2V,5,Unukalhai.yml
+Van Diemen IV,2655,-32.831,-41.666,F0V,4,VanDiemenIv.yml
+Wasat,2725,-19.908,-54.593,K6V,1,Wasat.yml
+Woodstock,2774,44.199,-36.749,G5V,4,Woodstock.yml
+Yorii,2803,-8.015,21.153,F6V,1,Yorii.yml
+Zavijava,2824,-31.803,-0.304,M3V,3,Zavijava.yml
+Zebebelgenubi,2827,-52.221,47.517,A3IV,6,Zebebelgenubi.yml
+Zion,2842,15.246,-83.285,F7III,2,Zion.yml
+Zollikofen,2846,-28.959,19.339,G3V,1,Zollikofen.yml
+Zosma,2848,-50.158,-10.386,A4V,3,Zosma.yml
+Zurich,2851,20.153,-63.126,K4V,5,Zurich.yml

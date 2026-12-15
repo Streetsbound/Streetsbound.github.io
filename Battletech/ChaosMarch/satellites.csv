@@ -1,0 +1,1944 @@
+satellite_id,planet_id,name,size,icon
+1,2,SMJ-1,medium,oddmoon1
+2,5,MacKinney,medium,rock16
+3,5,Wade,medium,oddmoon1
+4,8,Aiken,medium,oddmoon1
+5,11,Nam Shub A,giant,rock15
+6,11,Nam Shub B,large,rock6
+7,11,Nam Shub C,large,rock11
+8,11,Nam Shub D,large,rock12
+9,11,Nam Shub E,large,rock2
+10,11,Nam Shub F,large,rock17
+11,11,Nam Shub G,medium,oddmoon3
+12,14,Zhang Yun 1,medium,rock17
+13,14,Zhang Yun 2,medium,rock12
+14,14,Zhang Yun 3,medium,oddmoon3
+15,14,Zhang Yun 4,medium,rock6
+16,16,Morel,medium,oddmoon2
+17,16,Eloranta,medium,oddmoon1
+18,16,Thomas,medium,rock11
+19,17,Titanes,large,rock10
+20,17,Susanoo No Mikoto,large,rock14
+21,17,Three Fates,medium,oddmoon3
+22,20,Mania Alpha,large,rock6
+23,20,Mania Beta,large,rock12
+24,23,Agat Talai A,large,rock15
+25,23,Agat Talai B,medium,oddmoon1
+26,23,Agat Talai C,medium,oddmoon2
+27,25,Idzumo,giant,rock9
+28,25,Amaterasu,large,rock8
+29,25,Samebito,large,rock12
+30,25,Hiko Hohodemi,large,rock1
+31,31,Szajner,medium,rock6
+32,31,Braha,medium,oddmoon3
+33,31,Kristiansen,medium,oddmoon2
+34,34,Bin Qaraja,medium,rock15
+35,34,Larriva,medium,rock1
+36,35,TAS-1,large,rock12
+37,35,TAS-2,medium,rock2
+38,36,Absu,large,rock6
+39,36,Martu,large,rock7
+40,36,Ninurta,large,rock3
+41,36,Tiamay,medium,rock15
+42,36,Marduk,medium,rock12
+43,36,Blake,medium,rock13
+44,38,Susanoo No Mikoto Alpha,medium,oddmoon1
+45,38,Susanoo No Mikoto Beta,medium,oddmoon2
+46,39,Galayna,large,rock4
+47,41,Scharf,medium,rock13
+48,44,Backstedt,large,rock5
+49,44,Harmon,medium,rock13
+50,45,M1,large,rock6
+51,45,M2,large,rock2
+52,45,M3,large,rock12
+53,45,M4,medium,rock5
+54,45,M5,medium,oddmoon1
+55,45,M6,medium,oddmoon2
+56,45,M7,medium,rock3
+57,49,Apacatequil,large,rock6
+58,49,Mama Cocha,large,rock14
+59,49,Apacheta,large,rock3
+60,54,Xanti,giant,rock16
+61,55,Cerynitis A,medium,rock8
+62,55,Cerynitis B,medium,rock5
+63,55,Cerynitis C,medium,rock7
+64,60,Barber,medium,rock14
+65,62,I1,large,rock7
+66,62,I2,large,rock12
+67,63,Zhu Bajie 1,large,rock2
+68,63,Zhu Bajie 2,medium,rock9
+69,63,Zhu Bajie 3,medium,rock17
+70,64,Johnston,large,rock6
+71,64,Dodd,medium,rock11
+72,64,Yule,medium,oddmoon1
+73,64,Bin Hud,medium,oddmoon3
+74,65,Bellona 1,medium,rock17
+75,65,Bellona 2,medium,rock5
+76,65,Bellona 3,medium,rock10
+77,66,Leary,large,rock7
+78,66,Boone,large,rock5
+79,67,CY-1,large,rock14
+80,67,CY-2,large,rock5
+81,67,CY-3,medium,oddmoon1
+82,67,CY-4,medium,oddmoon3
+83,67,CY-5,medium,rock17
+84,72,Olgar,medium,oddmoon1
+85,75,47-1,large,rock14
+86,75,47-2,large,rock4
+87,76,6O1,giant,rock10
+88,76,6O2,giant,rock3
+89,76,6O3,large,rock5
+90,76,6O4,medium,rock7
+91,77,Wagner,large,rock17
+92,77,Green,large,rock10
+93,77,Ollivier,large,rock6
+94,77,Basavakalyan Taluk,large,rock7
+95,77,Gloria Glens Park,large,rock13
+96,77,Riley,medium,oddmoon2
+97,77,Jones,medium,oddmoon3
+98,80,Roonikka,large,rock17
+99,80,Ylijumala,large,rock4
+100,81,Y1,medium,oddmoon2
+101,81,Y2,medium,oddmoon1
+102,82,Nono,medium,rock7
+103,84,Henderson,medium,rock6
+104,85,Caprice,large,rock7
+105,87,Phra Sao,giant,rock4
+106,87,Patal,large,rock5
+107,87,Ludlow,large,rock6
+108,87,La Chapelle-la-Reine,large,rock9
+109,87,Langman,large,rock7
+110,87,Goodwin,medium,rock10
+111,92,Arbalest,giant,rock1
+112,92,Carabonis,medium,rock12
+113,92,Delenious,medium,rock2
+114,102,Arowhena,large,rock6
+115,102,Eddelle,large,rock14
+116,104,Juárez,giant,rock15
+117,105,Dédékpoé,large,rock11
+118,105,Ravānsar,large,rock15
+119,105,Narmāshīr,medium,oddmoon3
+120,105,Bahābād,medium,oddmoon1
+121,105,Zarrīn Shahr,medium,rock16
+122,106,Istar A,medium,rock13
+123,106,Istar B,medium,rock2
+124,106,Istar C,medium,oddmoon3
+125,107,Nazari,large,rock17
+126,107,Yazdani,large,rock10
+127,107,Mansouri,medium,oddmoon2
+128,107,Ghanbari,medium,rock16
+129,107,Farahani,medium,oddmoon3
+130,108,Batha,medium,rock2
+131,108,Illusa,large,rock14
+132,108,Kylos,medium,oddmoon2
+133,108,Zule,large,rock10
+134,109,Kubota A,giant,rock8
+135,109,Kubota B,giant,rock13
+136,111,King,giant,rock17
+137,111,McCraw,giant,rock3
+138,114,Tallaght,medium,oddmoon3
+139,114,Connaught,medium,rock6
+140,115,Swancock 1,medium,oddmoon1
+141,115,Swancock 2,medium,rock13
+142,115,Swancock 3,medium,oddmoon2
+143,116,Orisa 1,large,rock1
+144,116,Orisa 2,large,rock11
+145,116,Orisa 3,large,rock2
+146,116,Orisa 4,medium,rock5
+147,119,Campbell 1,medium,oddmoon2
+148,119,Campbell 2,medium,oddmoon3
+149,119,Campbell 3,medium,oddmoon1
+150,120,ZJO-1,large,rock7
+151,120,ZJO-2,medium,oddmoon3
+152,121,Astoria,large,rock4
+153,121,Delacruz,medium,oddmoon3
+154,121,Istanbul,medium,oddmoon2
+155,121,Viennes,medium,rock9
+156,121,Zarpedos,medium,rock14
+157,123,7Z1,large,rock5
+158,123,7Z2,large,rock11
+159,125,Mooney,large,rock1
+160,125,Taiowa,large,rock2
+161,126,Ramírez A,medium,rock14
+162,126,Ramírez B,medium,rock15
+163,126,Ramírez C,medium,rock12
+164,127,Libitina,large,rock16
+165,129,Wadland I,medium,oddmoon2
+166,129,Wadland II,medium,rock16
+167,129,Wadland III,medium,oddmoon1
+168,130,Dangriga,medium,oddmoon2
+169,133,Bona,medium,rock6
+170,133,Numidia,large,rock13
+171,133,Suk Arras,large,rock4
+172,133,Tagaste,medium,oddmoon1
+173,135,Andarta 1,medium,oddmoon2
+174,135,Andarta 2,medium,oddmoon1
+175,135,Andarta 3,medium,oddmoon3
+176,135,Andarta 4,medium,rock5
+177,136,Tugby,giant,rock3
+178,136,Kingston,large,rock13
+179,136,Armitage,large,rock11
+180,136,Dibble,large,rock2
+181,136,Askin,large,rock16
+182,136,Chantler,large,rock17
+183,137,Eumenides I,medium,rock7
+184,137,Eumenides II,medium,rock9
+185,138,Shakeri,large,rock16
+186,138,Ptitsyn,large,rock4
+187,138,Masasu,large,rock7
+188,140,Herrera,large,rock6
+189,141,Lenpw,medium,oddmoon1
+190,143,Juárez,large,rock16
+191,143,García,medium,rock1
+192,143,Martínez,medium,rock2
+193,144,Ryujin 1,large,rock16
+194,144,Ryujin 2,large,rock2
+195,144,Ryujin 3,medium,rock11
+196,150,Bai Alpha,medium,oddmoon3
+197,150,Bai Beta,medium,rock8
+198,150,Bai Gamma,medium,rock3
+199,154,N-1,large,rock11
+200,154,N-2,large,rock12
+201,155,Baal Zebul,large,rock16
+202,156,McClure 1,medium,oddmoon3
+203,156,McClure 2,medium,oddmoon2
+204,161,Hypnos,medium,rock8
+205,164,Anu,medium,rock3
+206,165,Boddy 1,medium,rock5
+207,165,Boddy 2,medium,rock15
+208,165,Boddy 3,medium,rock8
+209,166,Popham,giant,rock17
+210,167,Fagg I,giant,rock5
+211,167,Fagg II,large,rock10
+212,167,Fagg III,large,rock14
+213,167,Fagg IV,medium,oddmoon2
+214,168,Oberengstringen,medium,rock11
+215,169,QCS1,medium,rock6
+216,169,QCS2,medium,rock10
+217,169,QCS3,medium,rock3
+218,171,Hecate,medium,rock1
+219,172,Sathyanarayana,medium,rock17
+220,172,Eostre,medium,oddmoon3
+221,172,Berthold,medium,oddmoon1
+222,173,H0Q1,large,rock7
+223,173,H0Q2,medium,oddmoon1
+224,174,Freienstein-Teufen,medium,oddmoon3
+225,174,Skagway,medium,oddmoon2
+226,175,Tyr,large,rock4
+227,175,Heimdallr,large,rock1
+228,175,Jotnar,medium,oddmoon3
+229,175,Loki,medium,oddmoon2
+230,179,Eurybia,large,rock7
+231,179,Aegir,large,rock6
+232,179,Cronus,medium,rock8
+233,179,Chimera,medium,rock4
+234,179,Rheia,medium,oddmoon3
+235,181,Babaluaye A,large,rock8
+236,181,Babaluaye B,large,rock11
+237,181,Babaluaye C,large,rock12
+238,183,Saranyu,large,rock10
+239,183,Sreenivasa,large,rock17
+240,183,Kumar,large,rock16
+241,183,Sahar,large,rock13
+242,183,Yashoda,medium,rock6
+243,188,J9H-1,medium,rock15
+244,188,J9H-2,medium,rock2
+245,188,J9H-3,medium,rock11
+246,191,Mortara,medium,oddmoon1
+247,191,Cirimido,medium,oddmoon2
+248,191,Vellezzo Bellini,medium,rock15
+249,191,Usmanskiy,medium,rock12
+250,192,Berchta A,medium,rock17
+251,192,Berchta B,medium,rock4
+252,192,Berchta C,medium,oddmoon2
+253,194,(Rings),medium,oddmoon3
+254,196,Acsumama,large,rock7
+255,196,Ayar Colo,large,rock1
+256,196,Iyapa,large,rock15
+257,196,Tiwanaku,medium,oddmoon1
+258,196,Coniraya,medium,rock10
+259,196,Chasca,medium,rock14
+260,196,Illapa,medium,oddmoon2
+261,199,U-1,medium,rock17
+262,199,U-2,medium,oddmoon2
+263,199,U-3,medium,rock13
+264,199,U-4,medium,rock15
+265,201,Jennings,medium,rock16
+266,201,Lade,medium,oddmoon2
+267,202,Dumuzi 1,large,rock3
+268,202,Dumuzi 2,large,rock16
+269,202,Dumuzi 3,large,rock11
+270,202,Dumuzi 4,large,rock8
+271,202,Dumuzi 5,medium,oddmoon3
+272,203,6J1,medium,oddmoon2
+273,203,6J2,medium,rock1
+274,203,6J3,medium,rock17
+275,204,CN61,medium,oddmoon2
+276,207,Jarra,large,rock14
+277,207,Sennu,large,rock12
+278,207,Summersdale,medium,oddmoon2
+279,211,J1,medium,rock15
+280,211,J2,medium,oddmoon2
+281,211,J3,medium,rock13
+282,212,441,giant,rock12
+283,212,442,giant,rock16
+284,212,443,large,rock14
+285,212,444,large,rock4
+286,212,445,medium,oddmoon2
+287,212,446,medium,rock1
+288,212,447,medium,oddmoon1
+289,212,448,medium,oddmoon3
+290,214,Jötunheimr,large,rock16
+291,215,Caph's Stone,medium,rock17
+292,224,Nobel,medium,rock11
+293,226,J1,giant,rock12
+294,226,J2,large,rock10
+295,226,J3,large,rock14
+296,226,J4,large,rock2
+297,227,Woodbine,medium,oddmoon3
+298,227,Onon,medium,oddmoon1
+299,229,Hendrickson I,medium,rock17
+300,229,Hendrickson II,medium,oddmoon3
+301,229,Hendrickson III,medium,rock13
+302,230,Hurstbourne Acres,medium,rock4
+303,231,Garrison,medium,rock11
+304,231,QV-1,medium,oddmoon1
+305,235,Smith I,giant,rock13
+306,235,Smith II,large,rock2
+307,236,North Cornwall Alpha,large,rock8
+308,236,North Cornwall Beta,large,rock12
+309,236,North Cornwall Gamma,large,rock1
+310,237,Diana,giant,rock9
+311,238,F1,giant,rock8
+312,238,F2,large,rock5
+313,238,F3,large,rock6
+314,238,F4,large,rock16
+315,238,F5,large,rock14
+316,242,Williams 1,large,rock3
+317,242,Williams 2,large,rock17
+318,242,Williams 3,medium,rock1
+319,242,Williams 4,medium,rock7
+320,242,Williams 5,medium,oddmoon1
+321,243,Anatiwa 1,large,rock14
+322,243,Anatiwa 2,medium,oddmoon3
+323,243,Anatiwa 3,medium,rock4
+324,243,Anatiwa 4,medium,rock1
+325,243,Anatiwa 5,medium,rock15
+326,244,Dana,large,rock2
+327,244,Merlin,large,rock10
+328,246,Chamblee,large,rock17
+329,248,Villa Crespo,large,rock11
+330,248,Corrientes,large,rock1
+331,249,LKT-1,medium,rock8
+332,249,LKT-2,medium,rock7
+333,249,LKT-3,medium,oddmoon3
+334,253,Horden I,large,rock9
+335,253,Horden II,large,rock1
+336,253,Horden III,large,rock8
+337,253,Horden IV,medium,oddmoon3
+338,256,P-1,large,rock4
+339,256,P-2,medium,oddmoon3
+340,256,P-3,medium,rock16
+341,256,P-4,medium,rock15
+342,256,P-5,medium,oddmoon1
+343,257,Svendsen 1,medium,rock3
+344,257,Svendsen 2,medium,oddmoon3
+345,258,Quetzalcoatl,large,rock1
+346,258,Batman,large,rock11
+347,260,Nono I,large,rock14
+348,260,Nono II,large,rock3
+349,260,Nono III,medium,rock11
+350,262,Rivière,medium,oddmoon3
+351,262,Roche,medium,oddmoon2
+352,262,Cornu,medium,rock14
+353,265,Perrin,medium,rock4
+354,269,Morrigu,medium,oddmoon1
+355,269,Medb,medium,rock12
+356,271,Chaos I,medium,rock5
+357,271,Chaos II,medium,rock15
+358,272,Odinn,large,rock3
+359,272,Odin,medium,rock10
+360,273,Baba Yaga I,large,rock17
+361,273,Baba Yaga II,large,rock8
+362,273,Baba Yaga III,large,rock16
+363,273,Baba Yaga IV,medium,oddmoon1
+364,273,Baba Yaga V,medium,rock4
+365,273,Baba Yaga VI,medium,rock9
+366,274,Audumla,medium,rock14
+367,274,Lokkju,medium,oddmoon1
+368,274,Saint-Édouard-de-Maskinongé,medium,rock17
+369,275,Valkyries I,medium,rock5
+370,275,Valkyries II,medium,rock13
+371,275,Valkyries III,medium,rock12
+372,276,IC51,large,rock5
+373,277,Tuatha Dé Danann,large,rock2
+374,277,Ceridwen,large,rock17
+375,277,Bóand,large,rock4
+376,280,Little Rock,giant,rock17
+377,281,Tchernobog,large,rock1
+378,281,Mokusa,medium,rock11
+379,281,Bielebog,medium,oddmoon3
+380,282,Khadgakot,giant,rock17
+381,284,Brodilovo,large,rock1
+382,284,Hoosick,large,rock10
+383,284,Bin Jabbar,large,rock11
+384,284,Hirschberg an der Bergstraße,large,rock7
+385,284,Aunt Nancy,medium,oddmoon1
+386,284,Xiachengzi,medium,oddmoon3
+387,284,Lemhi,medium,rock4
+388,285,Ceucy,medium,rock12
+389,287,Köwerich,medium,rock14
+390,287,Epiona,medium,oddmoon1
+391,287,Albesa,medium,oddmoon2
+392,287,Kern,medium,oddmoon3
+393,288,Hera,large,rock2
+394,289,Gii,medium,rock17
+395,295,Brown 1,large,rock1
+396,295,Brown 2,large,rock17
+397,295,Brown 3,large,rock4
+398,295,Brown 4,large,rock2
+399,295,Brown 5,medium,oddmoon1
+400,295,Brown 6,medium,oddmoon2
+401,298,WOF-1,large,rock3
+402,298,WOF-2,large,rock2
+403,298,WOF-3,medium,oddmoon3
+404,299,Brigit I,medium,oddmoon2
+405,299,Brigit II,medium,oddmoon1
+406,301,Tiamay,giant,rock12
+407,301,Enkil,giant,rock10
+408,301,Humbaba,large,rock1
+409,301,Imdugud,large,rock2
+410,301,Erishkigal,large,rock7
+411,301,Ashur,large,rock16
+412,301,Amurru,large,rock13
+413,302,Walwyn,large,rock8
+414,302,Habyari,medium,rock7
+415,304,Y71,large,rock17
+416,304,Y72,large,rock1
+417,304,Y73,medium,oddmoon2
+418,305,Nu Wa I,large,rock15
+419,305,Nu Wa II,large,rock5
+420,306,TN4-1,large,rock14
+421,306,TN4-2,large,rock4
+422,306,TN4-3,large,rock7
+423,306,TN4-4,large,rock12
+424,306,TN4-5,large,rock1
+425,306,TN4-6,medium,rock3
+426,306,TN4-7,medium,oddmoon3
+427,308,Bauer,medium,oddmoon1
+428,309,Corré,large,rock16
+429,309,Da Silva,large,rock13
+430,311,Bemer,medium,oddmoon3
+431,311,Nebulos,medium,oddmoon1
+432,312,Samurakami,medium,rock17
+433,312,Marrecha,medium,rock6
+434,312,Mathieu,medium,oddmoon3
+435,314,Reshep,medium,rock15
+436,314,Kemwer,medium,oddmoon1
+437,314,Banebdjetet,medium,rock4
+438,315,Mathon,medium,oddmoon2
+439,321,Tomita,medium,oddmoon1
+440,322,ringed world,medium,oddmoon2
+441,324,9P31,large,rock2
+442,324,9P32,large,rock15
+443,326,Old Man,medium,rock10
+444,326,Kitshi Manitou,medium,oddmoon2
+445,328,W1,large,rock12
+446,328,W2,medium,rock4
+447,328,W3,medium,oddmoon1
+448,329,Uter,large,rock17
+449,332,Ado-Ekiti,giant,rock6
+450,332,Saubens,giant,rock5
+451,332,Cerceda,large,rock9
+452,332,Ortíz,large,rock11
+453,332,Colle San Magno,large,rock4
+454,332,Lake of the Woods,large,rock14
+455,332,Bale,large,rock15
+456,333,Ellis,large,rock14
+457,333,Corderoy,large,rock6
+458,333,SE-1,medium,oddmoon3
+459,333,Moghadam,medium,oddmoon1
+460,333,Hay,medium,rock13
+461,334,Hewes 1,medium,oddmoon2
+462,334,Hewes 2,medium,rock5
+463,334,Hewes 3,medium,oddmoon1
+464,334,Hewes 4,medium,rock7
+465,335,Epione 1,large,rock11
+466,335,Epione 2,large,rock12
+467,336,Z0-1,large,rock11
+468,336,Z0-2,medium,rock14
+469,336,Z0-3,medium,rock6
+470,339,OA-1,medium,oddmoon3
+471,339,OA-2,medium,oddmoon1
+472,341,Christ,large,rock6
+473,341,Yaw,large,rock11
+474,341,Amshaspands,large,rock16
+475,342,IW1,large,rock13
+476,346,Montgomery A,medium,rock8
+477,346,Montgomery B,medium,rock11
+478,346,Montgomery C,medium,oddmoon3
+479,348,Aurvandill,large,rock14
+480,348,Loving,medium,oddmoon2
+481,349,W-1,large,rock17
+482,350,0S1,medium,rock4
+483,350,0S2,medium,rock16
+484,350,0S3,medium,oddmoon2
+485,351,Har,giant,rock16
+486,351,Svartalfheim,giant,rock15
+487,351,Moore,large,rock9
+488,351,Aurvandil,large,rock3
+489,351,Zorya,medium,oddmoon2
+490,351,Fenrisulfr,medium,oddmoon1
+491,351,Asgard,medium,rock6
+492,351,Lopti,medium,oddmoon3
+493,353,Iovis,medium,rock10
+494,356,J4-1,medium,oddmoon1
+495,357,Richard 1,large,rock5
+496,357,Richard 2,medium,oddmoon2
+497,357,Richard 3,medium,oddmoon3
+498,357,Richard 4,medium,rock8
+499,358,L-1,giant,rock10
+500,358,L-2,large,rock14
+501,358,L-3,medium,oddmoon3
+502,358,L-4,medium,rock12
+503,358,L-5,medium,oddmoon2
+504,359,Sterquilinus,medium,oddmoon1
+505,359,Dies Pater,medium,rock15
+506,359,Optimus Maximus,medium,oddmoon2
+507,360,Optimus Maximus,large,rock4
+508,362,Powiat pułtuski,medium,oddmoon3
+509,363,Richard A,large,rock15
+510,363,Richard B,large,rock8
+511,363,Richard C,large,rock4
+512,363,Richard D,medium,rock16
+513,368,Minori,medium,oddmoon3
+514,369,Bousquet,medium,rock17
+515,370,Kipiliano A,large,rock2
+516,370,Kipiliano B,large,rock5
+517,370,Kipiliano C,medium,rock6
+518,371,H5O1,medium,oddmoon3
+519,371,H5O2,medium,rock7
+520,371,H5O3,medium,rock8
+521,374,Amitabh,medium,rock1
+522,374,Kan Ajana,medium,oddmoon1
+523,375,Fascinus,large,rock6
+524,375,Djous Pater,large,rock7
+525,375,Iovis,large,rock4
+526,375,Sterculius,medium,rock14
+527,375,Tages,medium,oddmoon1
+528,378,Jennings I,large,rock16
+529,378,Jennings II,large,rock2
+530,378,Jennings III,large,rock17
+531,378,Jennings IV,large,rock5
+532,378,Jennings V,medium,rock11
+533,378,Jennings VI,medium,oddmoon2
+534,379,H-1,large,rock4
+535,379,H-2,medium,oddmoon3
+536,379,H-3,medium,oddmoon1
+537,379,H-4,medium,rock5
+538,379,H-5,medium,rock17
+539,380,Pampow 1,large,rock4
+540,380,Pampow 2,large,rock15
+541,380,Pampow 3,medium,rock10
+542,380,Pampow 4,medium,rock5
+543,380,Pampow 5,medium,oddmoon2
+544,381,Gotterdammerung,medium,oddmoon1
+545,382,LMH1,large,rock15
+546,382,LMH2,large,rock1
+547,382,LMH3,medium,rock5
+548,382,LMH4,medium,oddmoon2
+549,382,LMH5,medium,rock8
+550,382,LMH6,medium,oddmoon1
+551,384,Henridorff,medium,rock11
+552,385,Ependes,large,rock15
+553,393,Audumla 1,medium,rock3
+554,393,Audumla 2,medium,rock14
+555,393,Audumla 3,medium,oddmoon1
+556,394,Quarrel,large,rock6
+557,395,Kawartha Lakes,giant,rock15
+558,398,McDonald 1,large,rock16
+559,398,McDonald 2,medium,oddmoon2
+560,398,McDonald 3,medium,oddmoon1
+561,401,Cryos,large,rock14
+562,401,Iolius,medium,rock5
+563,401,Scarlet,large,rock4
+564,409,X-1,large,rock6
+565,409,X-2,large,rock3
+566,411,ZP1,large,rock5
+567,411,ZP2,large,rock2
+568,411,ZP3,large,rock13
+569,413,Galatea Minor,large,rock8
+570,415,Seirenes,medium,oddmoon2
+571,415,Zeus,medium,rock11
+572,415,Rhadamanthus,medium,rock16
+573,415,Paieon,medium,oddmoon1
+574,416,Siddhi 1,medium,oddmoon1
+575,416,Siddhi 2,medium,oddmoon3
+576,416,Siddhi 3,medium,oddmoon2
+577,418,Shichifukujin,large,rock17
+578,419,Hari,medium,oddmoon3
+579,419,Kishen,medium,rock3
+580,419,Nain,medium,oddmoon1
+581,419,Ranjit,large,rock4
+582,422,Tien Kung,large,rock14
+583,422,Feng Du,medium,oddmoon1
+584,422,Ao Shun,medium,rock17
+585,423,Pulastya,medium,oddmoon3
+586,423,Arundhati,medium,rock10
+587,424,Asgardr,large,rock6
+588,428,Sant'Andrea di Ponticello,medium,rock14
+589,434,Shields,medium,oddmoon2
+590,437,Krakatau,giant,rock1
+591,439,7TY-1,large,rock3
+592,439,7TY-2,large,rock15
+593,439,7TY-3,large,rock10
+594,440,Jones 1,medium,oddmoon3
+595,440,Jones 2,medium,rock5
+596,442,Shaw,giant,rock16
+597,443,Briareus I,large,rock2
+598,443,Briareus II,large,rock16
+599,443,Briareus III,large,rock4
+600,443,Briareus IV,medium,rock11
+601,443,Briareus V,medium,rock13
+602,444,Schulz A,large,rock7
+603,444,Schulz B,large,rock5
+604,445,Ascension,large,rock7
+605,446,Bidborough,giant,rock3
+606,449,Dagda Alpha,medium,rock17
+607,449,Dagda Beta,medium,rock3
+608,450,Oho Yama,medium,rock10
+609,450,Emma O,medium,rock4
+610,450,Huo,medium,rock14
+611,452,Blount,giant,rock11
+612,452,Senhouse,giant,rock8
+613,452,JF0.1,medium,rock10
+614,453,4N-1,large,rock8
+615,453,4N-2,medium,rock3
+616,454,Gregson A,large,rock8
+617,454,Gregson B,large,rock5
+618,454,Gregson C,large,rock15
+619,454,Gregson D,medium,rock16
+620,454,Gregson E,medium,rock1
+621,455,Aidan Alpha,large,rock2
+622,455,Aidan Beta,large,rock12
+623,457,Lee,medium,oddmoon1
+624,459,Luanda,medium,rock12
+625,462,Tiamay,large,rock7
+626,462,Tiamat,large,rock17
+627,462,Enki,large,rock12
+628,462,Chimizapagna,medium,rock6
+629,462,Utu,medium,oddmoon2
+630,463,Endiku A,medium,rock5
+631,463,Endiku B,medium,rock15
+632,464,K51,large,rock14
+633,465,K-1,large,rock9
+634,465,K-2,large,rock7
+635,465,K-3,medium,rock17
+636,465,K-4,medium,oddmoon2
+637,468,L9E1,medium,oddmoon2
+638,468,L9E2,medium,rock17
+639,468,L9E3,medium,oddmoon3
+640,468,L9E4,medium,rock3
+641,470,Zorya 1,large,rock7
+642,470,Zorya 2,medium,rock15
+643,470,Zorya 3,medium,rock1
+644,471,Halton,large,rock14
+645,471,Saint-Philémon,large,rock17
+646,474,1Y1,large,rock1
+647,474,1Y2,large,rock17
+648,474,1Y3,large,rock8
+649,474,1Y4,medium,rock3
+650,477,Johnson,large,rock8
+651,477,Tracy,large,rock9
+652,477,Ervin,large,rock7
+653,477,Willows,medium,oddmoon2
+654,478,RH-1,medium,rock5
+655,478,RH-2,medium,rock8
+656,481,Sullivan 1,large,rock15
+657,481,Sullivan 2,large,rock8
+658,481,Sullivan 3,large,rock6
+659,481,Sullivan 4,large,rock17
+660,481,Sullivan 5,medium,oddmoon1
+661,484,Fortuna I,large,rock17
+662,484,Fortuna II,medium,oddmoon3
+663,484,Fortuna III,medium,rock11
+664,484,Fortuna IV,medium,rock3
+665,485,Pachacamac 1,giant,rock1
+666,485,Pachacamac 2,large,rock15
+667,485,Pachacamac 3,large,rock7
+668,485,Pachacamac 4,large,rock5
+669,485,Pachacamac 5,medium,rock14
+670,485,Pachacamac 6,medium,rock17
+671,485,Pachacamac 7,medium,rock12
+672,485,Pachacamac 8,medium,oddmoon1
+673,486,Donaldson,large,rock2
+674,486,Jackson,large,rock16
+675,486,Broccoli,medium,rock5
+676,486,Charles,medium,oddmoon1
+677,489,Altieri,medium,rock13
+678,489,Nishida,medium,oddmoon3
+679,492,Taranis,medium,oddmoon2
+680,496,Gilmore 1,large,rock7
+681,496,Gilmore 2,large,rock17
+682,496,Gilmore 3,large,rock5
+683,496,Gilmore 4,medium,rock14
+684,496,Gilmore 5,medium,oddmoon1
+685,496,Gilmore 6,medium,oddmoon2
+686,496,Gilmore 7,medium,oddmoon3
+687,497,Shahrestān-e Khūr va Bīābānak Alpha,large,rock3
+688,497,Shahrestān-e Khūr va Bīābānak Beta,large,rock14
+689,505,Agamemnon,large,rock2
+690,505,Hector,medium,rock16
+691,505,Heracles,medium,rock9
+692,508,Xanthus A,medium,rock5
+693,508,Xanthus B,medium,oddmoon2
+694,508,Xanthus C,medium,oddmoon3
+695,509,Ishkur 1,large,rock8
+696,509,Ishkur 2,medium,rock9
+697,509,Ishkur 3,medium,rock1
+698,511,Stewart,medium,rock1
+699,515,Ai,large,rock16
+700,515,Yuan,large,rock7
+701,516,Tangaroa Alpha,large,rock10
+702,516,Tangaroa Beta,medium,oddmoon3
+703,516,Tangaroa Gamma,medium,oddmoon2
+704,516,Tangaroa Delta,medium,oddmoon1
+705,517,82-1,large,rock8
+706,517,82-2,large,rock12
+707,517,82-3,large,rock9
+708,517,82-4,large,rock3
+709,519,Piracha,medium,oddmoon2
+710,520,HC1,large,rock8
+711,521,Aberne,medium,oddmoon3
+712,521,Behr,medium,rock17
+713,521,Otabwe,large,rock15
+714,523,Edip,large,rock7
+715,523,Öz,large,rock8
+716,523,Shushud,medium,rock10
+717,525,Bursa,giant,rock13
+718,525,Bascom,large,rock15
+719,525,Gardiner,large,rock9
+720,525,Bozdoğan,large,rock17
+721,525,Zorlu,medium,oddmoon1
+722,528,Calliope A,giant,rock6
+723,528,Calliope B,giant,rock9
+724,528,Calliope C,large,rock11
+725,528,Calliope D,large,rock10
+726,528,Calliope E,large,rock15
+727,528,Calliope F,large,rock4
+728,528,Calliope G,large,rock16
+729,528,Calliope H,medium,rock7
+730,528,Calliope I,medium,oddmoon3
+731,528,Calliope J,medium,rock12
+732,528,Calliope K,medium,oddmoon2
+733,531,Martim Vaz,medium,rock15
+734,534,Huecuvus,large,rock14
+735,534,Sinaa,medium,oddmoon3
+736,534,Huecuva,medium,rock13
+737,534,Boraro,medium,oddmoon1
+738,535,Aha Njoku 1,large,rock15
+739,535,Aha Njoku 2,large,rock4
+740,535,Aha Njoku 3,large,rock9
+741,535,Aha Njoku 4,medium,oddmoon1
+742,535,Aha Njoku 5,medium,rock12
+743,535,Aha Njoku 6,medium,oddmoon2
+744,536,Hinenuitepo,large,rock6
+745,536,Menchune,large,rock1
+746,536,Mahuika,large,rock15
+747,536,Ranginui,large,rock17
+748,537,Chernabog,large,rock4
+749,537,Koliada,large,rock9
+750,537,Rauni,large,rock16
+751,537,Tschernobog,large,rock5
+752,537,Czernobog,large,rock11
+753,539,Triptolemus I,large,rock17
+754,539,Triptolemus II,large,rock9
+755,539,Triptolemus III,large,rock12
+756,539,Triptolemus IV,large,rock11
+757,539,Triptolemus V,medium,oddmoon1
+758,540,Paivatar,large,rock8
+759,540,Fear Doirche,large,rock1
+760,540,Pääpiru,large,rock3
+761,540,Ahto,large,rock2
+762,540,Luonnotar,medium,rock14
+763,542,M11,large,rock14
+764,542,M12,large,rock2
+765,542,M13,medium,rock15
+766,542,M14,medium,oddmoon1
+767,542,M15,medium,oddmoon2
+768,546,Edanu,giant,rock5
+769,548,GNZ1,large,rock13
+770,550,Prospero,large,rock10
+771,553,D1,medium,oddmoon2
+772,553,D2,medium,rock10
+773,553,D3,medium,oddmoon3
+774,554,Overhill,large,rock15
+775,554,Battams,large,rock2
+776,554,Mansell,medium,rock4
+777,554,Darvell,medium,rock9
+778,556,L-1,giant,rock11
+779,556,L-2,giant,rock2
+780,556,L-3,large,rock4
+781,556,L-4,large,rock16
+782,556,L-5,medium,oddmoon1
+783,556,L-6,medium,oddmoon3
+784,556,L-7,medium,rock8
+785,557,Lenroot,large,rock10
+786,557,Madang,large,rock9
+787,559,Cactus,medium,rock4
+788,562,Ilia A,large,rock15
+789,562,Ilia B,large,rock10
+790,562,Ilia C,medium,rock6
+791,562,Ilia D,medium,rock4
+792,562,Ilia E,medium,oddmoon1
+793,563,Woodward,large,rock1
+794,563,Supay,large,rock4
+795,563,Adams,medium,oddmoon3
+796,563,Begtse,medium,oddmoon1
+797,563,Bass,medium,rock13
+798,566,Tien Kung,medium,rock4
+799,567,Collins,medium,oddmoon1
+800,567,Flowers,medium,oddmoon2
+801,568,T.1,large,rock4
+802,568,T.2,large,rock11
+803,568,T.3,medium,oddmoon1
+804,568,T.4,medium,rock5
+805,569,Hyde 1,medium,rock17
+806,569,Hyde 2,medium,oddmoon3
+807,569,Hyde 3,medium,rock6
+808,575,Wakan Tanka 1,giant,rock11
+809,575,Wakan Tanka 2,giant,rock2
+810,575,Wakan Tanka 3,medium,oddmoon2
+811,575,Wakan Tanka 4,medium,oddmoon1
+812,578,Paxin,medium,rock12
+813,582,Cardea,large,rock17
+814,582,Iovis,large,rock5
+815,582,Postvorta,medium,rock9
+816,583,Oceanus,medium,oddmoon3
+817,583,Oreithyia,medium,oddmoon1
+818,583,Erotes,medium,oddmoon2
+819,586,Blanchet A,giant,rock15
+820,586,Blanchet B,giant,rock16
+821,586,Blanchet C,large,rock13
+822,586,Blanchet D,large,rock12
+823,586,Blanchet E,large,rock7
+824,586,Blanchet F,large,rock6
+825,586,Blanchet G,large,rock17
+826,588,Clionadh Alpha,large,rock12
+827,588,Clionadh Beta,large,rock13
+828,588,Clionadh Gamma,large,rock16
+829,588,Clionadh Delta,large,rock11
+830,588,Clionadh Epsilon,large,rock3
+831,588,Clionadh Zeta,medium,oddmoon1
+832,588,Clionadh Eta,medium,rock4
+833,588,Clionadh Theta,medium,oddmoon3
+834,589,Lucifer,large,rock12
+835,589,Pedrouços,large,rock11
+836,589,Morta,large,rock5
+837,593,Athene,large,rock2
+838,593,Pandemos,large,rock15
+839,593,Klotho,medium,rock1
+840,597,Fionna,medium,rock5
+841,597,Palas,large,rock12
+842,597,Valencia,medium,oddmoon2
+843,599,Dimos Milos,large,rock3
+844,601,Anpu,medium,rock3
+845,601,Rauch,medium,oddmoon3
+846,603,Tippold,medium,rock10
+847,605,Dumuzi Abzu 1,giant,rock11
+848,605,Dumuzi Abzu 2,giant,rock16
+849,605,Dumuzi Abzu 3,medium,rock4
+850,605,Dumuzi Abzu 4,medium,oddmoon2
+851,605,Dumuzi Abzu 5,medium,rock6
+852,609,Green,large,rock5
+853,610,Picollos I,medium,oddmoon3
+854,610,Picollos II,medium,oddmoon1
+855,610,Picollos III,medium,rock13
+856,613,Libanza 1,giant,rock15
+857,613,Libanza 2,giant,rock16
+858,613,Libanza 3,large,rock7
+859,613,Libanza 4,large,rock9
+860,613,Libanza 5,large,rock2
+861,613,Libanza 6,large,rock10
+862,613,Libanza 7,medium,rock4
+863,613,Libanza 8,medium,oddmoon1
+864,614,Lewis,large,rock13
+865,614,Mosley,medium,oddmoon2
+866,614,Narvaez,medium,rock16
+867,615,T2-1,large,rock4
+868,615,T2-2,large,rock12
+869,616,God D,medium,rock15
+870,616,Ingram,medium,oddmoon3
+871,618,Yokohama,medium,rock13
+872,619,Heikegani,large,rock2
+873,619,Hiko Hohodemi,medium,oddmoon1
+874,619,Kwan Yin,medium,rock16
+875,622,Cloacina 1,large,rock3
+876,622,Cloacina 2,medium,rock8
+877,622,Cloacina 3,medium,rock16
+878,622,Cloacina 4,medium,rock11
+879,623,Fuku Roku Ju,large,rock14
+880,623,Yamamoto,large,rock15
+881,623,Susanoo,medium,rock5
+882,624,VH-1,large,rock11
+883,624,VH-2,large,rock10
+884,624,VH-3,medium,oddmoon2
+885,624,VH-4,medium,oddmoon3
+886,624,VH-5,medium,oddmoon1
+887,625,Banba,giant,rock4
+888,625,Okazaki,giant,rock1
+889,625,Nandini,large,rock6
+890,625,Tashima,large,rock2
+891,625,Matsumura,large,rock11
+892,625,Kimura,large,rock3
+893,626,Thorbjørnsen,large,rock6
+894,626,Vedå,large,rock15
+895,626,Tunheim,medium,rock7
+896,626,Jensen,medium,rock3
+897,626,Lillestøl,medium,oddmoon2
+898,628,0X-1,large,rock6
+899,628,0X-2,medium,oddmoon3
+900,628,0X-3,medium,rock16
+901,628,0X-4,medium,oddmoon2
+902,631,Odinn 1,medium,oddmoon1
+903,631,Odinn 2,medium,rock12
+904,631,Odinn 3,medium,rock10
+905,631,Odinn 4,medium,oddmoon3
+906,633,Lindhjem 1,large,rock1
+907,633,Lindhjem 2,large,rock2
+908,633,Lindhjem 3,large,rock3
+909,633,Lindhjem 4,large,rock4
+910,633,Lindhjem 5,medium,oddmoon1
+911,633,Lindhjem 6,medium,oddmoon3
+912,634,Loder,medium,rock16
+913,634,Lopti,medium,rock6
+914,634,Vafthrudnir,medium,oddmoon1
+915,635,Loki Laufeyjarson,giant,rock9
+916,636,Wallace,giant,rock8
+917,636,Lee,large,rock7
+918,636,LeBlanc,large,rock2
+919,636,Ravn,large,rock16
+920,636,Aulie,large,rock13
+921,636,Ek,large,rock3
+922,636,Våge,medium,oddmoon3
+923,636,Gravem,medium,oddmoon1
+924,636,Ronholt,medium,rock11
+925,639,Gwenhyvar,large,rock9
+926,639,Ivanov,medium,rock6
+927,639,Tiarra,large,rock10
+928,641,Bellec,large,rock17
+929,641,Combe,large,rock11
+930,641,Blaise,medium,rock10
+931,642,Goodwin 1,large,rock4
+932,642,Goodwin 2,large,rock17
+933,642,Goodwin 3,large,rock3
+934,642,Goodwin 4,medium,rock15
+935,642,Goodwin 5,medium,oddmoon1
+936,642,Goodwin 6,medium,rock6
+937,642,Goodwin 7,medium,oddmoon3
+938,643,Guan I,large,rock6
+939,643,Guan II,large,rock8
+940,643,Guan III,large,rock17
+941,643,Guan IV,medium,rock7
+942,645,O-1,large,rock8
+943,645,O-2,large,rock11
+944,645,O-3,large,rock5
+945,645,O-4,large,rock7
+946,647,None (asteroid ring),large,rock7
+947,648,First Scolder,medium,rock1
+948,648,Akba Atatdia,medium,rock5
+949,649,Jashpur,large,rock9
+950,649,East Liverpool,large,rock15
+951,654,Cynthia,medium,oddmoon1
+952,655,Butler,medium,oddmoon1
+953,656,Chulyen I,large,rock1
+954,656,Chulyen II,large,rock14
+955,656,Chulyen III,large,rock8
+956,657,McDowell,medium,rock17
+957,658,North Royalton,large,rock10
+958,659,Belle Isle,large,rock8
+959,659,East Windsor,medium,rock1
+960,659,Vevelstad,medium,oddmoon3
+961,660,S0-1,giant,rock4
+962,663,Kito,medium,rock16
+963,665,Astrild,large,rock10
+964,665,Annwfn,large,rock13
+965,666,Hesa Alpha,large,rock2
+966,666,Hesa Beta,large,rock13
+967,666,Hesa Gamma,large,rock7
+968,666,Hesa Delta,medium,rock6
+969,669,Sheldon,medium,rock17
+970,673,Artemis,large,rock14
+971,674,West Lake Hills,large,rock8
+972,676,Messer,medium,rock13
+973,676,Chicopee,medium,oddmoon2
+974,677,Nudd,large,rock1
+975,677,Esus,large,rock6
+976,677,Kojin,medium,rock9
+977,678,RSP1,large,rock13
+978,678,RSP2,large,rock2
+979,678,RSP3,large,rock1
+980,678,RSP4,large,rock11
+981,678,RSP5,medium,rock7
+982,679,Southport,large,rock5
+983,679,Ritchie,large,rock3
+984,682,Frost Giants,medium,oddmoon1
+985,683,Kuu,medium,oddmoon3
+986,683,Melikki,medium,rock13
+987,684,Vespa,medium,oddmoon2
+988,686,H1,large,rock11
+989,686,H2,large,rock5
+990,689,Bier,medium,oddmoon1
+991,691,9ZH1,medium,rock17
+992,693,J9H-1,giant,rock12
+993,693,J9H-2,giant,rock15
+994,693,J9H-3,medium,oddmoon1
+995,694,Daniels,large,rock15
+996,695,CQ1,medium,oddmoon1
+997,695,CQ2,medium,oddmoon2
+998,695,CQ3,medium,rock15
+999,695,CQ4,medium,rock6
+1000,700,Morrigna,giant,rock3
+1001,700,Brownie,giant,rock7
+1002,700,Guzmán,large,rock4
+1003,701,Aurai,large,rock12
+1004,701,N3V-1,large,rock4
+1005,701,N3V-2,large,rock17
+1006,703,Khashbaatar,large,rock17
+1007,703,Enkhbat,large,rock7
+1008,703,Ganbaatar,large,rock8
+1009,707,Gerth,large,rock4
+1010,707,Freya,medium,rock7
+1011,708,4L-1,medium,rock1
+1012,711,Goodman 1,large,rock4
+1013,711,Goodman 2,large,rock11
+1014,711,Goodman 3,medium,oddmoon1
+1015,712,Venus I,large,rock9
+1016,712,Venus II,large,rock14
+1017,712,Venus III,large,rock17
+1018,712,Venus IV,large,rock3
+1019,712,Venus V,large,rock8
+1020,713,Adigamov 1,medium,oddmoon1
+1021,713,Adigamov 2,medium,oddmoon2
+1022,713,Adigamov 3,medium,rock2
+1023,714,Buddha,giant,rock10
+1024,714,Nandhini,large,rock12
+1025,714,Ashvathaman,large,rock16
+1026,714,Pulastja,large,rock7
+1027,714,Durga,large,rock14
+1028,714,Uma,large,rock8
+1029,714,Rhibus,medium,rock6
+1030,715,Nyashin A,medium,oddmoon3
+1031,715,Nyashin B,medium,rock11
+1032,715,Nyashin C,medium,rock4
+1033,715,Nyashin D,medium,oddmoon2
+1034,717,I1,large,rock16
+1035,719,Bandi,medium,oddmoon1
+1036,719,Cele,medium,rock8
+1037,719,Palila,medium,oddmoon2
+1038,719,Washi,medium,rock3
+1039,721,Neptune A,large,rock14
+1040,721,Neptune B,medium,rock10
+1041,721,Neptune C,medium,oddmoon1
+1042,722,RW-1,large,rock2
+1043,722,RW-2,large,rock1
+1044,722,RW-3,medium,rock3
+1045,722,RW-4,medium,oddmoon3
+1046,723,E-1,giant,rock11
+1047,726,4H.1,large,rock15
+1048,726,4H.2,large,rock1
+1049,729,Kuan Kung 1,large,rock11
+1050,729,Kuan Kung 2,large,rock8
+1051,729,Kuan Kung 3,large,rock7
+1052,729,Kuan Kung 4,medium,oddmoon1
+1053,729,Kuan Kung 5,medium,rock12
+1054,729,Kuan Kung 6,medium,oddmoon2
+1055,729,Kuan Kung 7,medium,oddmoon3
+1056,731,WE1,large,rock10
+1057,731,WE2,large,rock14
+1058,731,WE3,large,rock3
+1059,731,WE4,medium,oddmoon1
+1060,731,WE5,medium,oddmoon3
+1061,731,WE6,medium,rock8
+1062,731,WE7,medium,rock7
+1063,732,Perkunas I,large,rock6
+1064,732,Perkunas II,large,rock14
+1065,735,Yansan,large,rock5
+1066,735,Odudu,large,rock16
+1067,737,Haumea,medium,oddmoon1
+1068,737,Tangaloa,medium,oddmoon2
+1069,737,Mawulawde,medium,rock6
+1070,738,Bahari 1,large,rock16
+1071,738,Bahari 2,large,rock13
+1072,738,Bahari 3,medium,oddmoon1
+1073,738,Bahari 4,medium,rock15
+1074,738,Bahari 5,medium,rock11
+1075,745,9U-1,large,rock11
+1076,745,9U-2,large,rock7
+1077,745,9U-3,large,rock12
+1078,745,9U-4,large,rock13
+1079,746,Kim 1,large,rock12
+1080,746,Kim 2,medium,rock15
+1081,748,Susanoo,medium,oddmoon1
+1082,748,Ajisuke Takahikone,medium,rock1
+1083,748,Gudatun,medium,oddmoon3
+1084,750,P1,large,rock11
+1085,750,P2,large,rock17
+1086,750,P3,medium,oddmoon3
+1087,750,P4,medium,rock15
+1088,754,Kamapua'a,giant,rock10
+1089,755,Yarilo,medium,rock16
+1090,758,IB1,medium,oddmoon2
+1091,758,IB2,medium,rock7
+1092,759,T-1,giant,rock3
+1093,759,T-2,large,rock12
+1094,759,T-3,medium,rock7
+1095,759,T-4,medium,oddmoon3
+1096,759,T-5,medium,oddmoon2
+1097,759,T-6,medium,rock8
+1098,763,Zed,giant,rock8
+1099,764,Eris,large,rock14
+1100,764,North Hero,medium,rock17
+1101,764,Thebe,medium,oddmoon1
+1102,764,Palee,medium,oddmoon2
+1103,764,Typhoeus,medium,rock4
+1104,765,El Centro,medium,oddmoon1
+1105,765,Palacky,medium,rock13
+1106,766,Fortuna,large,rock9
+1107,766,Saturn,large,rock5
+1108,766,Fames,large,rock10
+1109,766,Angerona,medium,rock12
+1110,766,Ienpw,medium,rock14
+1111,767,Riley,large,rock8
+1112,767,Roe,large,rock17
+1113,772,Dylan Eil Ton,medium,oddmoon2
+1114,772,Étain,medium,rock11
+1115,772,Oghma,medium,oddmoon1
+1116,775,R-1,large,rock8
+1117,775,R-2,medium,oddmoon3
+1118,775,R-3,medium,oddmoon2
+1119,775,R-4,medium,oddmoon1
+1120,776,Marduk,large,rock15
+1121,776,Innina,large,rock17
+1122,776,Anzu,medium,oddmoon2
+1123,777,Stercutus,giant,rock9
+1124,778,T1,medium,oddmoon1
+1125,778,T2,medium,rock15
+1126,778,T3,medium,oddmoon2
+1127,779,Benisheikh,large,rock11
+1128,779,El Monte,medium,rock2
+1129,779,Gonzales,medium,oddmoon3
+1130,779,Rio Tinto,medium,rock1
+1131,780,Langlo,medium,rock16
+1132,780,Lavrsen,medium,rock13
+1133,780,Grønhaug,medium,oddmoon1
+1134,784,Katukilal,medium,oddmoon1
+1135,786,Spruijt,large,rock4
+1136,786,Xochipilli,medium,rock11
+1137,787,Smedstad I,large,rock4
+1138,787,Smedstad II,large,rock1
+1139,790,Jok Odudu,large,rock1
+1140,790,Nimba,medium,oddmoon1
+1141,790,Ogo,medium,oddmoon3
+1142,790,Anansi,medium,oddmoon2
+1143,793,Pedersen,medium,oddmoon3
+1144,794,Piironen,large,rock14
+1145,794,Çelebi,large,rock8
+1146,794,MacDonald,large,rock10
+1147,794,Montgomery,medium,oddmoon3
+1148,794,Tanner,medium,rock3
+1149,795,Mokoš,medium,oddmoon3
+1150,795,Dazhbog,medium,oddmoon1
+1151,796,Chard,large,rock3
+1152,796,Roux,medium,oddmoon1
+1153,796,Schmidt,medium,rock15
+1154,797,MWH1,medium,rock4
+1155,797,MWH2,medium,oddmoon2
+1156,798,Barnacle A,large,rock5
+1157,798,Barnacle B,large,rock4
+1158,798,Barnacle C,medium,oddmoon2
+1159,800,Kalliope I,large,rock7
+1160,800,Kalliope II,large,rock3
+1161,800,Kalliope III,medium,oddmoon2
+1162,800,Kalliope IV,medium,oddmoon1
+1163,804,Chang-o,large,rock10
+1164,804,How-Chu,large,rock4
+1165,804,Kun-Lun,medium,oddmoon3
+1166,804,Yi,medium,rock7
+1167,807,Uller 1,large,rock17
+1168,807,Uller 2,large,rock10
+1169,807,Uller 3,large,rock11
+1170,807,Uller 4,medium,rock16
+1171,809,Baal Zebub,medium,rock14
+1172,809,Ahuramazda,medium,rock5
+1173,809,Jhvh,medium,rock10
+1174,812,Goðheimar 1,large,rock14
+1175,812,Goðheimar 2,large,rock13
+1176,812,Goðheimar 3,medium,rock10
+1177,812,Goðheimar 4,medium,rock5
+1178,814,Jiin,medium,rock12
+1179,814,Kassandra,medium,oddmoon1
+1180,817,Mendoza,large,rock10
+1181,818,Guecufu,large,rock4
+1182,819,Shrimpton,medium,oddmoon2
+1183,820,Soto I,giant,rock3
+1184,820,Soto II,giant,rock6
+1185,820,Soto III,large,rock15
+1186,823,Xanthus I,medium,oddmoon2
+1187,823,Xanthus II,medium,oddmoon3
+1188,824,Jupiter,large,rock11
+1189,824,Mania,large,rock4
+1190,829,U4I-1,giant,rock9
+1191,829,U4I-2,large,rock8
+1192,830,Manit,medium,oddmoon3
+1193,830,Manibozho,medium,rock4
+1194,830,Amotken,medium,rock9
+1195,832,Pecos,medium,oddmoon3
+1196,832,Franklin,medium,oddmoon2
+1197,833,Wells,medium,rock5
+1198,834,O'Mulrenin I,medium,oddmoon1
+1199,834,O'Mulrenin II,medium,rock10
+1200,835,XDS1,large,rock15
+1201,835,XDS2,medium,rock12
+1202,835,XDS3,medium,oddmoon2
+1203,838,Stewart,medium,rock15
+1204,838,Adams,medium,rock14
+1205,838,Harris,medium,oddmoon2
+1206,838,Ford,medium,oddmoon3
+1207,839,Bud A,large,rock17
+1208,839,Bud B,large,rock15
+1209,839,Bud C,large,rock6
+1210,839,Bud D,large,rock3
+1211,839,Bud E,large,rock11
+1212,839,Bud F,medium,rock8
+1213,839,Bud G,medium,oddmoon3
+1214,840,Ghizar,large,rock7
+1215,840,Coal,medium,rock15
+1216,840,Antlers,medium,oddmoon2
+1217,843,Lanna,medium,oddmoon2
+1218,846,4Y-1,large,rock1
+1219,846,4Y-2,large,rock7
+1220,847,Messiah,giant,rock11
+1221,847,Theos,large,rock6
+1222,847,Trinity,medium,rock3
+1223,848,Kennedy,giant,rock3
+1224,848,O'Neil,giant,rock12
+1225,848,Han-lès-Juvigny,large,rock9
+1226,848,Silver Lake,large,rock16
+1227,848,St. Paul,large,rock2
+1228,848,Combs,large,rock1
+1229,849,Neville,medium,oddmoon2
+1230,852,PWI-1,giant,rock6
+1231,854,Erh Lang I,large,rock14
+1232,854,Erh Lang II,large,rock13
+1233,854,Erh Lang III,large,rock3
+1234,854,Erh Lang IV,medium,rock4
+1235,856,C1,large,rock5
+1236,856,C2,large,rock10
+1237,856,C3,medium,rock3
+1238,857,Argetlámh Alpha,large,rock8
+1239,857,Argetlámh Beta,large,rock14
+1240,857,Argetlámh Gamma,medium,rock3
+1241,857,Argetlámh Delta,medium,rock10
+1242,857,Argetlámh Epsilon,medium,oddmoon2
+1243,857,Argetlámh Zeta,medium,oddmoon1
+1244,860,Sierra Vista,medium,oddmoon3
+1245,861,Radu Alpha,medium,rock3
+1246,861,Radu Beta,medium,oddmoon1
+1247,861,Radu Gamma,medium,rock10
+1248,862,Unnikrishnan 1,medium,rock16
+1249,862,Unnikrishnan 2,medium,rock8
+1250,865,Chinnappan,medium,oddmoon1
+1251,866,Czernobog,giant,rock12
+1252,866,Chernobog,large,rock9
+1253,866,Baba Jaga,large,rock11
+1254,866,Kutkh,large,rock13
+1255,866,Varpulis,large,rock8
+1256,866,Perusan,medium,oddmoon1
+1257,866,Ololowishkya,medium,oddmoon2
+1258,867,CL1,large,rock6
+1259,867,CL2,large,rock9
+1260,867,CL3,medium,oddmoon2
+1261,867,CL4,medium,rock4
+1262,868,Mercury,giant,rock10
+1263,870,Guan Di A,medium,rock14
+1264,870,Guan Di B,medium,rock2
+1265,870,Guan Di C,medium,oddmoon3
+1266,872,Ane,medium,oddmoon1
+1267,873,Panakeia I,medium,oddmoon2
+1268,873,Panakeia II,medium,rock15
+1269,876,Ningxian,medium,oddmoon3
+1270,877,Chiang,medium,rock14
+1271,877,Catchpole,medium,oddmoon1
+1272,877,Zhào,medium,rock3
+1273,878,Baldaev 1,large,rock8
+1274,878,Baldaev 2,large,rock3
+1275,884,Valder,giant,rock15
+1276,884,Niu Heimar,large,rock8
+1277,884,Auðumla,medium,oddmoon3
+1278,885,Mulciber,medium,rock14
+1279,885,Mercurius,medium,rock9
+1280,885,Manes,medium,rock12
+1281,886,Nagano,medium,oddmoon3
+1282,886,Okinawa,large,rock11
+1283,888,Z1,medium,rock15
+1284,891,Mammitu,large,rock11
+1285,892,Donar,large,rock3
+1286,892,Dazhbog,medium,oddmoon3
+1287,892,Ziu,medium,oddmoon1
+1288,892,Woden,medium,oddmoon2
+1289,901,Freya I,medium,oddmoon3
+1290,901,Freya II,medium,oddmoon2
+1291,901,Freya III,medium,oddmoon1
+1292,903,Merritt,medium,rock12
+1293,904,ZT-1,medium,oddmoon1
+1294,905,Dublin,medium,oddmoon3
+1295,905,Glasgow,medium,rock16
+1296,906,Pandemos I,medium,rock5
+1297,906,Pandemos II,medium,rock9
+1298,906,Pandemos III,medium,rock17
+1299,907,MQ71,medium,oddmoon3
+1300,907,MQ72,medium,rock12
+1301,907,MQ73,medium,oddmoon1
+1302,909,Efeler,large,rock7
+1303,910,Johnston 1,large,rock8
+1304,910,Johnston 2,large,rock13
+1305,910,Johnston 3,medium,rock9
+1306,912,Danu 1,large,rock8
+1307,912,Danu 2,large,rock3
+1308,912,Danu 3,large,rock13
+1309,912,Danu 4,medium,rock7
+1310,912,Danu 5,medium,rock1
+1311,912,Danu 6,medium,rock4
+1312,913,Vulcan I,giant,rock2
+1313,913,Vulcan II,large,rock13
+1314,913,Vulcan III,medium,oddmoon1
+1315,916,Nicolas Alpha,large,rock15
+1316,916,Nicolas Beta,large,rock9
+1317,916,Nicolas Gamma,large,rock3
+1318,917,Harsholdt,medium,rock13
+1319,917,Niki,large,rock9
+1320,917,Xanthe,large,rock6
+1321,920,Apocatequil,large,rock17
+1322,920,Inti,medium,oddmoon2
+1323,920,Pachamama,medium,rock15
+1324,920,Piguerao,medium,rock6
+1325,920,Apacheta,medium,rock3
+1326,921,V1,large,rock6
+1327,921,V2,large,rock1
+1328,921,V3,large,rock9
+1329,921,V4,medium,rock2
+1330,922,Dubois,giant,rock17
+1331,922,Staite,giant,rock14
+1332,922,Dyson,large,rock16
+1333,922,Dakini,large,rock10
+1334,922,Shiva,large,rock6
+1335,922,Berntsen,large,rock11
+1336,922,Helms,large,rock4
+1337,923,Chapa,large,rock6
+1338,923,Washingtonville,large,rock12
+1339,923,Bedigliora,large,rock17
+1340,923,Rincón,medium,oddmoon3
+1341,924,Nasya,large,rock6
+1342,924,Shilo,large,rock8
+1343,928,NYX1,large,rock8
+1344,928,NYX2,medium,rock5
+1345,929,8G-1,giant,rock1
+1346,929,8G-2,giant,rock12
+1347,929,8G-3,large,rock17
+1348,929,8G-4,large,rock14
+1349,929,8G-5,large,rock9
+1350,929,8G-6,large,rock2
+1351,929,8G-7,medium,oddmoon2
+1352,929,8G-8,medium,oddmoon1
+1353,931,Ferndale,medium,rock15
+1354,932,Nortia,large,rock4
+1355,932,Chalchas,large,rock11
+1356,933,Beardsall A,giant,rock1
+1357,933,Beardsall B,giant,rock2
+1358,933,Beardsall C,large,rock5
+1359,933,Beardsall D,medium,rock12
+1360,934,Eastre,giant,rock2
+1361,934,Gauti,giant,rock15
+1362,934,NIC-1,medium,rock4
+1363,934,Nerthus,medium,rock14
+1364,934,Wodan,medium,oddmoon1
+1365,937,Cerberus,large,rock8
+1366,939,O'Kinealy,large,rock13
+1367,939,Ledet,medium,rock8
+1368,940,X-1,large,rock4
+1369,940,X-2,medium,oddmoon2
+1370,940,X-3,medium,oddmoon3
+1371,940,X-4,medium,rock9
+1372,940,X-5,medium,oddmoon1
+1373,943,Santa Rosa,large,rock3
+1374,943,Ulassai,large,rock10
+1375,943,Rapides-des-Joachims,large,rock7
+1376,943,Ash Flat,large,rock17
+1377,943,Njirana,large,rock9
+1378,949,Riley,medium,oddmoon1
+1379,949,Bell,medium,oddmoon3
+1380,952,Yinlugen Bud,medium,rock14
+1381,952,Burke,medium,rock16
+1382,953,University Park,large,rock7
+1383,953,Millinocket,large,rock14
+1384,953,Þonar,large,rock1
+1385,953,Hedley,large,rock13
+1386,953,Mecanhelas,large,rock17
+1387,954,Tsuki Yomi I,medium,rock8
+1388,954,Tsuki Yomi II,medium,rock6
+1389,954,Tsuki Yomi III,medium,oddmoon3
+1390,954,Tsuki Yomi IV,medium,oddmoon2
+1391,956,Sturculinus,large,rock13
+1392,956,Virtus,large,rock17
+1393,956,Liu Yuan Ying,medium,oddmoon1
+1394,956,Sterquilinus,medium,rock12
+1395,956,Voluptas,medium,oddmoon2
+1396,958,Caran,medium,oddmoon2
+1397,961,N1,giant,rock15
+1398,961,N2,large,rock1
+1399,961,N3,large,rock13
+1400,961,N4,large,rock2
+1401,961,N5,medium,oddmoon2
+1402,961,N6,medium,oddmoon1
+1403,963,Luttazi,large,rock7
+1404,963,Turicchia,medium,rock15
+1405,965,Ceres 1,giant,rock8
+1406,965,Ceres 2,large,rock7
+1407,965,Ceres 3,large,rock10
+1408,965,Ceres 4,large,rock17
+1409,965,Ceres 5,large,rock16
+1410,965,Ceres 6,large,rock9
+1411,968,XOE1,medium,rock14
+1412,968,XOE2,medium,oddmoon1
+1413,972,IPM1,medium,rock17
+1414,972,IPM2,medium,rock10
+1415,974,Radegast,large,rock9
+1416,974,Dugnai,large,rock16
+1417,974,Perusan,large,rock11
+1418,974,Urubutsin,large,rock8
+1419,974,Rusalki,medium,rock14
+1420,975,F1,giant,rock13
+1421,976,Elin Pelin,large,rock6
+1422,978,Salmon of Knowledge,large,rock14
+1423,978,Camulus,large,rock12
+1424,978,Tuatha Dé Danann,large,rock16
+1425,978,Etain,large,rock1
+1426,978,Eriu,medium,oddmoon3
+1427,978,Cerridwyn,medium,rock6
+1428,978,Cernunnus,medium,oddmoon1
+1429,978,Dechtire,medium,oddmoon2
+1430,979,P'ing Teng Wang,medium,oddmoon2
+1431,979,Yu Shun,medium,oddmoon3
+1432,979,Wen Chang,medium,oddmoon1
+1433,979,Sun Hou Zi,medium,rock13
+1434,983,Panther Branch I,giant,rock16
+1435,983,Panther Branch II,giant,rock5
+1436,983,Panther Branch III,large,rock4
+1437,983,Panther Branch IV,large,rock17
+1438,985,Thrud I,medium,oddmoon3
+1439,985,Thrud II,medium,rock11
+1440,985,Thrud III,medium,rock4
+1441,985,Thrud IV,medium,oddmoon1
+1442,986,Ross,medium,oddmoon3
+1443,986,Friestad,medium,rock15
+1444,986,Shepherd,medium,oddmoon2
+1445,987,Feng Du,medium,rock7
+1446,987,Kwan Yin,medium,oddmoon1
+1447,987,Monkey,medium,oddmoon3
+1448,989,K1,large,rock9
+1449,989,K2,large,rock8
+1450,989,K3,medium,rock5
+1451,990,Atkinson 1,large,rock1
+1452,990,Atkinson 2,large,rock4
+1453,991,Komboa,medium,oddmoon2
+1454,992,Fuchs 1,giant,rock9
+1455,992,Fuchs 2,giant,rock3
+1456,992,Fuchs 3,large,rock7
+1457,992,Fuchs 4,large,rock12
+1458,992,Fuchs 5,large,rock17
+1459,994,Muijen,medium,oddmoon1
+1460,994,Potter,medium,rock5
+1461,998,TD41,large,rock2
+1462,998,TD42,medium,rock15
+1463,999,Baron Cimetiere A,large,rock3
+1464,999,Baron Cimetiere B,large,rock9
+1465,999,Baron Cimetiere C,medium,oddmoon2
+1466,999,Baron Cimetiere D,medium,rock14
+1467,999,Baron Cimetiere E,medium,oddmoon3
+1468,1000,Hanly A,medium,rock1
+1469,1000,Hanly B,medium,oddmoon3
+1470,1000,Hanly C,medium,oddmoon2
+1471,1003,GQS1,medium,oddmoon2
+1472,1004,QN1,large,rock16
+1473,1005,Thomas,giant,rock5
+1474,1007,Heard,large,rock4
+1475,1007,McCarthy,medium,oddmoon1
+1476,1007,Bennett,medium,oddmoon2
+1477,1009,Z1,medium,oddmoon1
+1478,1009,Z2,medium,rock1
+1479,1009,Z3,medium,oddmoon3
+1480,1011,Riken Minor,large,rock11
+1481,1013,Harakan,medium,oddmoon2
+1482,1016,Hearle,large,rock8
+1483,1016,Ridsdale,medium,oddmoon2
+1484,1017,Cosar,giant,rock11
+1485,1018,Cerberus,large,rock16
+1486,1018,Adephagia,large,rock5
+1487,1018,Loki,large,rock6
+1488,1018,Persephone,large,rock13
+1489,1018,Tollemache,medium,rock9
+1490,1018,Povilyagin,medium,oddmoon1
+1491,1018,Orphus,medium,oddmoon2
+1492,1018,Pegasus,medium,oddmoon3
+1493,1019,Bintang I,giant,rock3
+1494,1019,Bintang II,giant,rock2
+1495,1019,Bintang III,medium,oddmoon2
+1496,1021,Pušaitis,giant,rock14
+1497,1021,Medeina,giant,rock13
+1498,1021,Jurasmat,large,rock8
+1499,1021,Piena Mate,large,rock3
+1500,1021,Ausrine,large,rock11
+1501,1021,Jurate,large,rock1
+1502,1021,Lazdona,medium,oddmoon2
+1503,1021,Kheper,medium,rock15
+1504,1021,Austeja,medium,rock17
+1505,1022,Holt,large,rock3
+1506,1022,Small,large,rock14
+1507,1023,Henson,medium,rock14
+1508,1024,Yesagyo A,medium,oddmoon1
+1509,1024,Yesagyo B,medium,rock10
+1510,1027,Jones,large,rock9
+1511,1035,Uranus,large,rock10
+1512,1036,Terme,medium,rock13
+1513,1037,Eochaid Ollathair A,medium,oddmoon2
+1514,1037,Eochaid Ollathair B,medium,rock15
+1515,1037,Eochaid Ollathair C,medium,rock1
+1516,1042,Koraltan,medium,oddmoon2
+1517,1045,Promina,large,rock6
+1518,1046,Eastre,large,rock4
+1519,1046,Sunne,large,rock15
+1520,1046,Ingui,large,rock16
+1521,1046,Orendel,large,rock10
+1522,1047,Susano Wo,medium,oddmoon1
+1523,1048,Löwe I,large,rock14
+1524,1048,Löwe II,large,rock4
+1525,1049,East Lincoln,medium,rock8
+1526,1054,Hoshiarpur I,large,rock14
+1527,1054,Hoshiarpur II,large,rock13
+1528,1054,Hoshiarpur III,large,rock5
+1529,1055,Chaudoin,large,rock2
+1530,1055,Caravaggio,medium,rock1
+1531,1055,Rivas,medium,rock16
+1532,1055,Grantville,medium,oddmoon3
+1533,1056,Alpnu 1,large,rock17
+1534,1056,Alpnu 2,large,rock2
+1535,1056,Alpnu 3,large,rock10
+1536,1058,N-1,medium,oddmoon3
+1537,1060,GI1,large,rock17
+1538,1061,Kung Pow,medium,rock16
+1539,1063,Snyder,large,rock10
+1540,1063,Jia,large,rock3
+1541,1063,Li Nezha,large,rock7
+1542,1063,Zhui,large,rock4
+1543,1063,Min,large,rock6
+1544,1064,Arakawa Ku Alpha,large,rock10
+1545,1064,Arakawa Ku Beta,large,rock4
+1546,1064,Arakawa Ku Gamma,large,rock11
+1547,1064,Arakawa Ku Delta,large,rock17
+1548,1064,Arakawa Ku Epsilon,medium,rock2
+1549,1064,Arakawa Ku Zeta,medium,rock5
+1550,1064,Arakawa Ku Eta,medium,rock9
+1551,1064,Arakawa Ku Theta,medium,oddmoon1
+1552,1065,Lintong Qu,large,rock4
+1553,1065,Tumd Youqi,medium,rock11
+1554,1065,Tuxi,medium,rock7
+1555,1066,D1,medium,oddmoon3
+1556,1066,D2,medium,rock14
+1557,1072,Lee,medium,oddmoon3
+1558,1072,Pasanen,medium,oddmoon2
+1559,1072,Watson,medium,oddmoon1
+1560,1079,Rhea Silvia,medium,rock14
+1561,1080,Sirius VI-a,giant,rock8
+1562,1081,Nalanie 1,medium,rock13
+1563,1081,Nalanie 2,medium,oddmoon3
+1564,1081,Nalanie 3,medium,oddmoon2
+1565,1082,Volupta I,large,rock13
+1566,1082,Volupta II,large,rock10
+1567,1082,Volupta III,large,rock6
+1568,1082,Volupta IV,large,rock5
+1569,1082,Volupta V,medium,oddmoon2
+1570,1083,Laime,medium,rock6
+1571,1083,Saule,medium,rock8
+1572,1083,Deywis,medium,oddmoon3
+1573,1084,A5-1,giant,rock7
+1574,1084,A5-2,large,rock16
+1575,1084,A5-3,large,rock12
+1576,1084,A5-4,medium,rock15
+1577,1084,A5-5,medium,oddmoon1
+1578,1084,A5-6,medium,oddmoon2
+1579,1084,A5-7,medium,rock4
+1580,1086,Asgaard,large,rock12
+1581,1086,Frigg,medium,rock4
+1582,1086,Týr,medium,rock13
+1583,1086,Vidar,medium,rock2
+1584,1086,Loki,medium,oddmoon1
+1585,1088,Tadzio,medium,rock13
+1586,1088,Urian,medium,oddmoon1
+1587,1088,Wilmot,medium,rock2
+1588,1089,Eslami I,medium,rock8
+1589,1089,Eslami II,medium,oddmoon1
+1590,1089,Eslami III,medium,oddmoon2
+1591,1090,Perom,medium,oddmoon2
+1592,1092,Holmberg 1,large,rock2
+1593,1092,Holmberg 2,medium,rock6
+1594,1092,Holmberg 3,medium,oddmoon1
+1595,1092,Holmberg 4,medium,rock8
+1596,1093,Faunus,medium,oddmoon2
+1597,1094,Yamamoto,large,rock15
+1598,1094,Trewhitt,medium,oddmoon2
+1599,1094,Harris,medium,oddmoon3
+1600,1094,Al Ḩamīdīyah,medium,rock7
+1601,1094,Monee,medium,rock11
+1602,1099,Luna,medium,oddmoon1
+1603,1102,1H1,large,rock16
+1604,1104,Westaway,medium,rock17
+1605,1106,Illapa I,large,rock9
+1606,1106,Illapa II,large,rock15
+1607,1106,Illapa III,large,rock13
+1608,1106,Illapa IV,medium,oddmoon1
+1609,1106,Illapa V,medium,rock8
+1610,1109,Innina,large,rock17
+1611,1109,Innana,large,rock12
+1612,1109,Skeffington,large,rock10
+1613,1112,Alfonso,medium,rock16
+1614,1114,Kronus,medium,rock9
+1615,1114,Nirvana,large,rock11
+1616,1114,Void,medium,oddmoon3
+1617,1116,Piper,medium,rock11
+1618,1117,Brasher,medium,rock9
+1619,1117,WaKeeney,medium,oddmoon2
+1620,1117,Chippewa Falls,medium,rock16
+1621,1120,8KO1,large,rock15
+1622,1120,8KO2,large,rock17
+1623,1122,Lokkju 1,large,rock1
+1624,1122,Lokkju 2,medium,oddmoon1
+1625,1124,Niflheim,medium,oddmoon2
+1626,1127,Goðheimar A,medium,oddmoon3
+1627,1127,Goðheimar B,medium,rock15
+1628,1127,Goðheimar C,medium,rock13
+1629,1127,Goðheimar D,medium,rock2
+1630,1128,Schwarzkopf,large,rock1
+1631,1128,FD1,medium,oddmoon1
+1632,1129,Agastyar,medium,oddmoon2
+1633,1130,Nash I,medium,oddmoon2
+1634,1130,Nash II,medium,oddmoon3
+1635,1131,Hud,large,rock16
+1636,1131,Ogma,large,rock1
+1637,1131,Allen,large,rock5
+1638,1131,Haynes,large,rock12
+1639,1131,Chamberlain,medium,oddmoon1
+1640,1131,Vinl,medium,rock4
+1641,1132,Qinglong Xian,large,rock13
+1642,1132,Fisher,large,rock7
+1643,1133,D-1,medium,oddmoon2
+1644,1133,D-2,medium,rock16
+1645,1133,D-3,medium,oddmoon1
+1646,1140,Jove,large,rock14
+1647,1140,Africus,medium,oddmoon3
+1648,1140,I1,medium,oddmoon1
+1649,1141,Osmochescu,medium,rock1
+1650,1141,Roman,medium,rock11
+1651,1142,GZU1,giant,rock5
+1652,1142,GZU2,giant,rock14
+1653,1142,GZU3,large,rock12
+1654,1142,GZU4,large,rock7
+1655,1142,GZU5,medium,rock1
+1656,1142,GZU6,medium,rock8
+1657,1143,Chang Yun,large,rock13
+1658,1147,Lefebvre,large,rock10
+1659,1147,Matsumoto,large,rock17
+1660,1147,Vach,large,rock5
+1661,1147,Agni,medium,rock14
+1662,1148,Lohnes,large,rock11
+1663,1150,Goðheimr,large,rock5
+1664,1150,Fafnir,large,rock8
+1665,1151,Eriu 1,large,rock14
+1666,1151,Eriu 2,large,rock8
+1667,1151,Eriu 3,large,rock5
+1668,1151,Eriu 4,medium,oddmoon2
+1669,1151,Eriu 5,medium,oddmoon1
+1670,1151,Eriu 6,medium,oddmoon3
+1671,1151,Eriu 7,medium,rock15
+1672,1152,S031,large,rock17
+1673,1152,S032,medium,rock5
+1674,1154,Corginnale A,giant,rock13
+1675,1154,Corginnale B,large,rock12
+1676,1154,Corginnale C,large,rock7
+1677,1156,Kou Mang I,medium,oddmoon2
+1678,1156,Kou Mang II,medium,oddmoon3
+1679,1156,Kou Mang III,medium,oddmoon1
+1680,1163,I981,medium,oddmoon2
+1681,1163,I982,medium,rock1
+1682,1163,I983,medium,oddmoon1
+1683,1165,Sadib,large,rock7
+1684,1166,Ilma,medium,oddmoon1
+1685,1166,Ajatar,medium,rock14
+1686,1166,Surma,medium,rock5
+1687,1167,6YK-1,giant,rock12
+1688,1167,6YK-2,giant,rock8
+1689,1167,6YK-3,large,rock10
+1690,1167,6YK-4,large,rock3
+1691,1167,6YK-5,large,rock16
+1692,1167,6YK-6,large,rock1
+1693,1167,6YK-7,medium,rock2
+1694,1167,6YK-8,medium,oddmoon2
+1695,1168,Polites,medium,oddmoon3
+1696,1168,Cosmatos,medium,oddmoon1
+1697,1168,Penie,medium,oddmoon2
+1698,1171,G9-1,large,rock2
+1699,1171,G9-2,large,rock5
+1700,1171,G9-3,medium,rock16
+1701,1172,Katevatis I,large,rock10
+1702,1172,Katevatis II,medium,rock14
+1703,1172,Katevatis III,medium,oddmoon2
+1704,1172,Katevatis IV,medium,rock12
+1705,1172,Katevatis V,medium,rock5
+1706,1173,Dimitrakos 1,medium,rock16
+1707,1173,Dimitrakos 2,medium,oddmoon1
+1708,1173,Dimitrakos 3,medium,oddmoon3
+1709,1177,Luna,medium,rock6
+1710,1180,Ganymede,large,rock16
+1711,1180,Callisto,large,rock7
+1712,1180,Io,large,rock17
+1713,1180,Europa,large,rock2
+1714,1180,Amalthea,medium,rock13
+1715,1180,Himalia,medium,rock5
+1716,1180,Thebe,medium,oddmoon2
+1717,1181,Titan,giant,rock17
+1718,1181,Rhea,large,rock15
+1719,1181,Iapetus,large,rock2
+1720,1181,Dione,large,rock1
+1721,1181,Tethys,large,rock11
+1722,1181,Enceladus,large,rock6
+1723,1181,Mimas,medium,oddmoon2
+1724,1181,Hyperion,medium,oddmoon3
+1725,1181,Phoebe,medium,oddmoon1
+1726,1181,Janus,medium,rock9
+1727,1181,Epimetheus,medium,rock8
+1728,1182,Titania,large,rock12
+1729,1182,Oberon,large,rock4
+1730,1182,Umbriel,large,rock17
+1731,1182,Ariel,large,rock11
+1732,1182,Miranda,medium,rock3
+1733,1183,Triton,large,rock3
+1734,1183,Proteus,medium,rock6
+1735,1183,Nereid,medium,rock1
+1736,1183,Larissa,medium,rock2
+1737,1183,Galatea,medium,rock5
+1738,1183,Despina,medium,rock7
+1739,1185,Tybalt,medium,rock5
+1740,1187,Tsetse Bumba,medium,oddmoon1
+1741,1187,Obàtálá,medium,oddmoon3
+1742,1187,Kaang,medium,rock16
+1743,1187,Orishas,medium,rock17
+1744,1188,Mokoš A,large,rock4
+1745,1188,Mokoš B,large,rock3
+1746,1189,Enyo 1,giant,rock12
+1747,1189,Enyo 2,large,rock4
+1748,1189,Enyo 3,large,rock9
+1749,1189,Enyo 4,large,rock2
+1750,1191,Ana,large,rock9
+1751,1192,Vincent Alpha,medium,oddmoon2
+1752,1192,Vincent Beta,medium,rock11
+1753,1196,Hagenaars,large,rock15
+1754,1197,Kos,large,rock1
+1755,1197,Van der Ban,medium,oddmoon3
+1756,1197,Olthuis,medium,oddmoon2
+1757,1199,Romulus,medium,oddmoon2
+1758,1199,San Xing,medium,oddmoon1
+1759,1200,Thorin's Twin,giant,rock9
+1760,1201,0IC-1,large,rock17
+1761,1202,Demeter,large,rock12
+1762,1204,8L01,large,rock5
+1763,1204,8L02,medium,oddmoon1
+1764,1205,Þonar A,giant,rock10
+1765,1205,Þonar B,large,rock1
+1766,1205,Þonar C,large,rock12
+1767,1205,Þonar D,large,rock11
+1768,1205,Þonar E,large,rock14
+1769,1205,Þonar F,large,rock6
+1770,1205,Þonar G,medium,rock8
+1771,1205,Þonar H,medium,rock7
+1772,1208,C1,medium,oddmoon2
+1773,1211,Dvalli,medium,rock13
+1774,1211,Durin,medium,oddmoon2
+1775,1215,Jefferson A,medium,rock11
+1776,1215,Jefferson B,medium,rock13
+1777,1217,X1,large,rock7
+1778,1217,X2,large,rock16
+1779,1217,X3,large,rock11
+1780,1218,Alkonost 1,medium,oddmoon2
+1781,1218,Alkonost 2,medium,rock16
+1782,1221,Juheang Alpha,large,rock6
+1783,1221,Juheang Beta,large,rock12
+1784,1221,Juheang Gamma,medium,oddmoon2
+1785,1221,Juheang Delta,medium,rock15
+1786,1221,Juheang Epsilon,medium,oddmoon3
+1787,1222,Xela,large,rock8
+1788,1222,Yordana,large,rock1
+1789,1223,Comeglians,large,rock4
+1790,1223,The Dark Fairy,large,rock16
+1791,1223,Gael,medium,oddmoon1
+1792,1225,Theophanous,large,rock1
+1793,1225,Roberts,large,rock7
+1794,1228,Wanyika,large,rock10
+1795,1229,Ariadne,medium,oddmoon3
+1796,1233,Mysterious Three I,medium,rock15
+1797,1233,Mysterious Three II,medium,rock13
+1798,1233,Mysterious Three III,medium,oddmoon1
+1799,1234,Auðhumbla I,medium,oddmoon2
+1800,1234,Auðhumbla II,medium,oddmoon3
+1801,1236,Barrios,medium,oddmoon1
+1802,1236,Reigstad,medium,rock3
+1803,1236,Neteraantmwmw,medium,oddmoon2
+1804,1239,Ledwidge,large,rock13
+1805,1239,Strutt,large,rock11
+1806,1240,Notre-Dame-de-Ham,large,rock5
+1807,1240,Provost,large,rock16
+1808,1240,Mont-Saint-Grégoire,medium,rock12
+1809,1241,AZ-1,giant,rock16
+1810,1241,AZ-2,giant,rock8
+1811,1241,AZ-3,large,rock17
+1812,1241,AZ-4,large,rock6
+1813,1241,AZ-5,large,rock10
+1814,1241,AZ-6,medium,oddmoon1
+1815,1241,AZ-7,medium,oddmoon3
+1816,1241,AZ-8,medium,oddmoon2
+1817,1241,AZ-9,medium,rock1
+1818,1243,Ahmadi 1,giant,rock4
+1819,1243,Ahmadi 2,medium,oddmoon3
+1820,1243,Ahmadi 3,medium,oddmoon2
+1821,1243,Ahmadi 4,medium,oddmoon1
+1822,1243,Ahmadi 5,medium,rock11
+1823,1244,Bin Farooq 1,large,rock8
+1824,1244,Bin Farooq 2,medium,oddmoon2
+1825,1244,Bin Farooq 3,medium,rock6
+1826,1245,Greystoke,large,rock16
+1827,1246,Senhouse,large,rock15
+1828,1246,Richards,medium,rock8
+1829,1246,Niblett,medium,oddmoon2
+1830,1248,Lionel,medium,rock9
+1831,1249,Salinas,large,rock6
+1832,1250,Washer At the Ford I,medium,oddmoon1
+1833,1250,Washer At the Ford II,medium,rock6
+1834,1250,Washer At the Ford III,medium,oddmoon2
+1835,1251,MPA1,large,rock15
+1836,1252,T1,medium,rock14
+1837,1253,Asgard Alpha,large,rock14
+1838,1253,Asgard Beta,large,rock9
+1839,1255,B1,large,rock8
+1840,1255,B2,large,rock3
+1841,1255,B3,large,rock10
+1842,1255,B4,medium,rock12
+1843,1255,B5,medium,rock13
+1844,1255,B6,medium,rock1
+1845,1255,B7,medium,rock15
+1846,1257,Aş Şanamayn A,giant,rock7
+1847,1257,Aş Şanamayn B,giant,rock2
+1848,1257,Aş Şanamayn C,large,rock13
+1849,1257,Aş Şanamayn D,large,rock3
+1850,1257,Aş Şanamayn E,large,rock16
+1851,1257,Aş Şanamayn F,large,rock11
+1852,1257,Aş Şanamayn G,large,rock14
+1853,1257,Aş Şanamayn H,medium,rock1
+1854,1257,Aş Şanamayn I,medium,oddmoon1
+1855,1257,Aş Şanamayn J,medium,oddmoon2
+1856,1259,Jouda I,medium,oddmoon1
+1857,1259,Jouda II,medium,oddmoon2
+1858,1259,Jouda III,medium,oddmoon3
+1859,1263,F1,medium,rock17
+1860,1263,F2,medium,rock13
+1861,1263,F3,medium,rock1
+1862,1264,Tonaki Son 1,large,rock1
+1863,1264,Tonaki Son 2,large,rock2
+1864,1264,Tonaki Son 3,medium,rock9
+1865,1266,Kato,medium,oddmoon1
+1866,1266,Yamada,medium,rock6
+1867,1266,Suzuki,medium,rock2
+1868,1266,Kikuchi,medium,rock12
+1869,1267,Katō A,giant,rock9
+1870,1267,Katō B,giant,rock3
+1871,1267,Katō C,large,rock5
+1872,1267,Katō D,large,rock8
+1873,1267,Katō E,medium,oddmoon2
+1874,1267,Katō F,medium,rock6
+1875,1267,Katō G,medium,rock13
+1876,1268,Murakami 1,large,rock3
+1877,1268,Murakami 2,large,rock11
+1878,1268,Murakami 3,large,rock10
+1879,1268,Murakami 4,medium,rock15
+1880,1268,Murakami 5,medium,rock13
+1881,1268,Murakami 6,medium,rock14
+1882,1269,Colas A,giant,rock9
+1883,1269,Colas B,giant,rock3
+1884,1269,Colas C,large,rock8
+1885,1269,Colas D,large,rock15
+1886,1269,Colas E,large,rock13
+1887,1269,Colas F,medium,rock7
+1888,1269,Colas G,medium,rock14
+1889,1269,Colas H,medium,oddmoon1
+1890,1271,34G-1,medium,oddmoon1
+1891,1271,34G-2,medium,rock10
+1892,1273,Haldana,large,rock3
+1893,1274,Himeros,medium,oddmoon2
+1894,1281,Volos,medium,oddmoon3
+1895,1282,Nachteufel,medium,rock6
+1896,1285,Tian Bao Jun,medium,rock2
+1897,1285,Eight Immortals,medium,oddmoon3
+1898,1285,Warmington,medium,rock7
+1899,1286,391,medium,oddmoon3
+1900,1287,Bimah,large,rock4
+1901,1287,Talit,medium,rock14
+1902,1290,Pequaywan,medium,oddmoon2
+1903,1291,Oliver A,medium,rock13
+1904,1291,Oliver B,medium,oddmoon1
+1905,1291,Oliver C,medium,rock15
+1906,1292,Senx,medium,oddmoon1
+1907,1295,Níu Heimar I,medium,rock2
+1908,1295,Níu Heimar II,medium,rock1
+1909,1295,Níu Heimar III,medium,rock4
+1910,1297,T1,large,rock2
+1911,1297,T2,large,rock15
+1912,1297,T3,medium,rock17
+1913,1298,Q1,medium,oddmoon3
+1914,1298,Q2,medium,rock4
+1915,1298,Q3,medium,oddmoon1
+1916,1299,Ragnarok A,large,rock3
+1917,1299,Ragnarok B,large,rock6
+1918,1299,Ragnarok C,large,rock12
+1919,1301,Naias,large,rock12
+1920,1301,Erebos,large,rock4
+1921,1301,Three Fates,medium,rock16
+1922,1302,Hunahau,giant,rock4
+1923,1302,Aroteh,large,rock3
+1924,1303,Cama I,large,rock11
+1925,1303,Cama II,large,rock16
+1926,1303,Cama III,medium,rock5
+1927,1308,Brandeis,large,rock8
+1928,1311,Pazer,large,rock8
+1929,1313,Bròggen I,large,rock12
+1930,1313,Bròggen II,large,rock6
+1931,1313,Bròggen III,medium,rock13
+1932,1316,Ngurvilu,large,rock9
+1933,1317,Sampath,medium,rock2
+1934,1317,Oliver,medium,rock14
+1935,1318,Kimmel I,medium,oddmoon3
+1936,1318,Kimmel II,medium,rock2
+1937,1320,Hecht,large,rock4
+1938,1321,Ix Chel,medium,rock8
+1939,1321,Kawil,medium,oddmoon3
+1940,1322,Uranus,large,rock7
+1941,1322,Ceneus,medium,oddmoon2
+1942,1322,Zeus,medium,oddmoon3
+1943,1322,Three Fates,medium,rock1

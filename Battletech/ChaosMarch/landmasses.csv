@@ -1,0 +1,686 @@
+landmass_id,planet_id,name,capital
+1,4,Twin Grove,
+2,4,Leander,
+3,4,Nova Rocewood,
+4,4,Rohrberg,
+5,4,New Woodworth,
+6,6,New White River,
+7,6,General Taboada,
+8,8,Katenga,Kalskag
+9,8,Tamarack,
+10,8,Asta,
+11,12,Sands,New Burkesville
+12,12,Casas,
+13,12,Hill,
+14,12,Leavers,
+15,21,Dormidero,Saito
+16,21,New Burwell,
+17,21,Virsky,
+18,22,Bond,
+19,32,MacKinney 1,Tauretto
+20,32,MacKinney 2,
+21,32,MacKinney 3,
+22,32,MacKinney 4,
+23,39,Lilandro,
+24,39,Stravio,
+25,39,Uvania,Warrinzer
+26,48,Vandika,Allabad
+27,51,Wilson,Wilson City
+28,51,East Union,
+29,51,Van den Berg,
+30,54,Gataka,Galanette Rainbow
+31,54,Greim,
+32,54,Korinthas,
+33,54,Mursank,
+34,54,Rubekka,
+35,54,Shario,
+36,72,,Hehiro City
+37,82,Smaller Cuijiaqiao,
+38,82,Larger Cuijiaqiao,
+39,83,Aragón's Wind,
+40,83,New Qahar Youyi Houqi,
+41,83,Tolosa,
+42,85,Auroria,New Horizon City
+43,85,Hume,
+44,85,Locke,
+45,92,Bandar,
+46,92,Jeruc,Kansas Plain
+47,92,Silverado,
+48,96,Askahr,Tarawa
+49,96,Aytagrad,
+50,96,Niejawa,
+51,96,Ogleca,
+52,96,Quarenir,
+53,96,Saufell,
+54,102,Balerdo,Logan
+55,102,Moolai,
+56,108,Espalar Island Chain,
+57,108,Larsen Island Chain,
+58,108,Lisbon Island Chain,New Senna
+59,108,Wandessa Island Chain,
+60,108,Zubeckis Island Chain,
+61,119,Crawford,
+62,119,Gordon,
+63,121,Aitrakops,Atria Prime
+64,131,Wiles's Mistake,
+65,133,Grecian,
+66,133,Kabuko,
+67,133,Roma,
+68,140,Aranda de Duero,Numancia de la Sagra Nueva
+69,140,Old Osnabrock,
+70,148,Brasilia,
+71,148,Castellan,Casella
+72,148,Ortega,
+73,155,Poli,Coleman's Choice City
+74,156,Port Frye,
+75,162,New Siikalatva,New Warburg
+76,162,New Huron Shores,
+77,166,Godmanchester Archipelago,
+78,166,Le Chenit Archipelago,
+79,166,Stanbridge Station Archipelago,
+80,166,Mac Óg Archipelago,
+81,166,Cookshire-Eaton Archipelago,
+82,166,Lahore Archipelago,
+83,166,Russell Archipelago,
+84,166,Jhunkhunwa Archipelago,
+85,166,Portage-du-Fort Archipelago,
+86,169,Friswahl,Adlikon
+87,169,Ostara,
+88,170,Wetzikon,
+89,170,Oberkirch,
+90,176,Lefevre's Fate,Pauravi's Retreat City
+91,176,Tphenis,
+92,176,Pavin,
+93,176,Ani,
+94,176,Virendra,
+95,176,Dedwen's Fate,
+96,176,Pallavan,
+97,176,Khodaiji,
+98,188,New Moena,Nuova Cannobio
+99,188,Corno di Rosazzo,
+100,190,Boscocuro A,
+101,190,Boscocuro B,
+102,194,Florida,
+103,194,Illinois,
+104,194,Indiana,
+105,194,Iowa,
+106,194,Ohio,
+107,194,Texas,Dallas
+108,198,Pearson,
+109,198,Sharp's Revenge,
+110,198,Gundagai,
+111,198,Galt,
+112,198,New Willow Lake,
+113,207,Altario,
+114,207,Zephyrim,Brein
+115,215,Brunnel,Aswan
+116,215,Caph Prime,
+117,215,Steam,
+118,224,Dominus,Stockdale
+119,224,Konowalchuk,
+120,224,Matlabor,
+121,228,Kawachi-nagano,
+122,228,Carl's Corner,
+123,232,Chone,
+124,232,Dendez,
+125,232,Klieksa,Dronane
+126,233,Rover,
+127,237,New Roxboro,
+128,237,Plumcreek,
+129,237,Cut Off,
+130,240,Civil Bend,New Villastellone
+131,250,Azula,Farhaven
+132,250,Rojia,
+133,250,Verdez,
+134,259,Garcia,Nouveau Brownville
+135,267,Newby,
+136,267,Osbert,
+137,267,Rhodes,
+138,267,Chaytor,
+139,267,Old Acton Vale,
+140,267,Arderne's Rock,
+141,269,Galway,Ranelagh
+142,269,Leitrim,
+143,269,Mayo,
+144,269,Sligo,
+145,279,Librios,Nueva Santiago
+146,279,Ombanwe,
+147,283,Oberweser,
+148,285,New Savski Venac Archipelago,
+149,285,Old Suba Archipelago,
+150,285,Baghdad Archipelago,
+151,285,East Huntingdon Archipelago,
+152,285,New Dirma Archipelago,
+153,285,New Dysartsville Archipelago,
+154,285,Ordan-Larroque Archipelago,
+155,285,Saint-Augustin-de-Woburn Archipelago,
+156,285,Canmore Archipelago,
+157,285,Mezraoua Archipelago,
+158,285,Clam Union Archipelago,
+159,290,Fitzen,
+160,292,Neurasia,
+161,292,Slovakia,St. Cameron
+162,292,Zadipos,
+163,297,Crapper 1,New Cranidgewood
+164,297,Crapper 2,
+165,297,Crapper 3,
+166,310,Grindal,
+167,311,Mataeo,Tahlwynn
+168,311,Voltenna,
+169,311,Wennisaka,
+170,322,Apokayik,
+171,322,Epoure,
+172,322,Kodersia,
+173,322,Vijave,Franchelco
+174,323,Cove Creek I,
+175,323,Cove Creek II,
+176,323,Cove Creek III,
+177,329,,Novaya Mensk
+178,333,Bassignana Archipelago,
+179,333,Cape Augustyniak Archipelago,
+180,333,Smith's Choice Archipelago,
+181,333,El Viejo Archipelago,
+182,333,Ożarów Archipelago,
+183,333,King Archipelago,
+184,344,Confluence,Montoursville
+185,344,Greimerath,
+186,344,Cutler Bay,
+187,344,La Crosse,
+188,344,New Jan Amora,
+189,344,Nova Forreston,
+190,355,Romulus I,Beattyville
+191,355,Romulus II,
+192,355,Romulus III,
+193,355,Romulus IV,
+194,355,Romulus V,
+195,355,Romulus VI,
+196,355,Romulus VII,
+197,355,Romulus VIII,
+198,355,Romulus IX,
+199,368,Gousha,
+200,368,Parassus,Madison
+201,373,Carrigan,
+202,373,Hallens,Errai Prime
+203,391,Hamilton,Royce
+204,394,Bairiki,
+205,394,Koro,Toorance
+206,394,Lautoka,
+207,394,Norsup,
+208,401,Lyria,
+209,401,Oanhu,Lollanda
+210,404,García,
+211,404,Berry,
+212,404,Greater Cawsey,
+213,404,Rivers's Madness,
+214,404,Linter,
+215,404,Groeneveld,
+216,404,Lesser Cawsey,
+217,404,New Holzhausen,
+218,413,Lubbocks,Galatean City
+219,414,Taylor,
+220,414,Higashi,
+221,414,Chow's Frontier,
+222,414,Barke,
+223,414,Nethersole,
+224,414,Nikkola,
+225,414,Sorsa,
+226,414,White,
+227,414,Boehm's Stand,
+228,419,Calcutta,Mughal
+229,419,Jaipur,
+230,419,Jhansi,
+231,419,Nagpur,
+232,419,Sambalpur,
+233,419,Satara,
+234,424,Fauna,
+235,424,Stercutus,
+236,424,Evander,
+237,424,Neptune,
+238,424,Agnostos Theos,
+239,424,Anna Perenna's Rock,
+240,424,Saturn's Gulf,
+241,424,Aestas,
+242,424,Tiamay,
+243,424,Uddin,
+244,424,Sturculinus's Plains,
+245,424,Sterquilinius,
+246,424,Djous Pater,
+247,424,Picus,
+248,428,Genova,
+249,428,Rivera,Columbus
+250,437,Barvionne,Dekirk City (Destroyed during Amaris Coup)
+251,437,Palothica,
+252,437,,New Dekirk City (orbiting space station)
+253,447,Fanner A,Seavington St. Mary
+254,447,Fanner B,
+255,459,Urra,
+256,459,Wass,Harney
+257,467,,New Dundee
+258,475,Wortley's Home,Waterville
+259,475,Bowman,
+260,475,Van Huisen's Stand,
+261,475,Gennadios,
+262,475,Matsuoka's Delight,
+263,475,Schliefen's Ship,
+264,475,Lee,
+265,475,Savage's Meridian,
+266,490,Nova Asulau I,New Hordaland Fylke
+267,490,Nova Asulau II,
+268,490,Nova Asulau III,
+269,490,Nova Asulau IV,
+270,490,Nova Asulau V,
+271,491,Bowdre 1,
+272,491,Bowdre 2,
+273,491,Bowdre 3,
+274,491,Bowdre 4,
+275,491,Bowdre 5,
+276,491,Bowdre 6,
+277,505,Joppa,Parnassus City
+278,505,Persephonie,
+279,511,Chengu,Zhi-Chiang
+280,511,Montong,
+281,511,Dendeez,
+282,520,Yeni Akziyaret,
+283,520,Dilovası,
+284,521,Barnar,
+285,521,Fryggia,
+286,521,Martego,
+287,521,Opilacca,Trunner
+288,531,Para,
+289,531,Ceara,
+290,531,Amazonas,
+291,531,Catarina,Novas Brasilia - 2787
+292,531,Ionus,
+293,531,Serhipe,
+294,546,,Askar
+295,550,Bruin,
+296,550,Hathor,Kentwood (since 3075)
+297,550,Indran,Kirin River (destroyed in 3075)
+298,550,Kriess,
+299,552,New Rochester,
+300,559,Adaven,
+301,559,Armagosa,
+302,559,Darrough,
+303,559,Hannapah,
+304,559,Ione,
+305,559,Nyala,
+306,559,Ophir,
+307,559,Pactolus,Dotara
+308,559,Tolicha,
+309,559,Wahmonie,
+310,560,Lesser Dazzi,
+311,560,Frost,
+312,560,Phipps's Delight,
+313,560,Stephenson,
+314,560,Greater Dazzi,
+315,560,Cannavo,
+316,560,Allen,
+317,560,Wabasso,
+318,560,Page,
+319,572,Jones,
+320,573,Acitaratna,
+321,573,Keid Prime,Normandy
+322,573,Mirange,
+323,578,Freiholt,
+324,578,Greater Domain,Iron City
+325,578,Infernus,
+326,591,New Tuxedo,Streat
+327,591,Juncosa,
+328,591,Sverdlovskiy,
+329,591,Kilgore,
+330,591,Avilla,
+331,591,Hernández's Refuge,
+332,597,Hyadei,
+333,597,Jingatu,
+334,597,Kyushu,Hagitasu
+335,609,Gregg Prime A,Gregg Prime A City
+336,609,Gregg Prime B,
+337,609,Gregg Prime C,
+338,609,Gregg Prime D,
+339,609,Gregg Prime E,
+340,609,Gregg Prime F,
+341,609,Gregg Prime G,
+342,609,Gregg Prime H,
+343,609,Gregg Prime I,
+344,609,Gregg Prime J,
+345,609,Gregg Prime K,
+346,609,Gregg Prime L,
+347,609,Gregg Prime M,
+348,609,Gregg Prime N,
+349,618,Entiko,
+350,618,Oahana,
+351,618,Shanaro,Arbeesi
+352,627,Lesser Jämjö,Johansen
+353,627,Greater Jämjö,
+354,639,Ballay,
+355,639,Elise,Amadeus
+356,639,Renaria,
+357,647,Brattanios,
+358,647,Falkos,
+359,647,Galapagos,Middle Park
+360,647,Phillipharos,
+361,647,Shasia,
+362,654,Anderia,
+363,654,Beilù,Chang-an
+364,654,Nánlù,
+365,655,Bacon,
+366,655,Cut Off,
+367,663,Eastern World,Lipton City
+368,663,Noresta,
+369,663,Suresta,
+370,663,Western World,
+371,664,Baie-Sainte-Catherine,
+372,664,Saint-Marcellin,
+373,664,Rol,
+374,672,New Gulf Breeze,New Wang
+375,672,New Rockcreek,
+376,683,Anath,
+377,683,Ardvi Sura,
+378,683,Prades,
+379,683,Leviathan,
+380,684,The Belt,Volgadon
+381,689,Fedkirk,
+382,689,Glastone,Clovis' Point
+383,689,Leuben,
+384,689,Pairse,
+385,698,Tianjingyuan,Rivière-Saint-Jean
+386,698,Hatavch,
+387,698,Boscotrecase,
+388,698,New Telmin Suma,
+389,698,Delgermörön,
+390,698,Öndörshireet,
+391,699,New Ulaanbaatar Hot I,
+392,699,New Ulaanbaatar Hot II,
+393,709,Southern Jones,S9-1 City
+394,709,Northern Jones,
+395,709,Woodbury,
+396,709,Minami-Alps,
+397,709,Trzcinska,
+398,709,Ortley,
+399,719,Montezumia,Zotikos
+400,719,Wahryn,
+401,725,Boyolali,Boyolali City
+402,725,Markuszów,
+403,725,Diga Leka,
+404,725,New New Boston,
+405,725,Zagorá,
+406,725,New Crawfordsville,
+407,733,Aphirojia,
+408,733,Areseppi,
+409,733,Terrasota,Blackstone
+410,742,Jōetsu,New Etajima
+411,742,Atarashi Nagatoro Machi,
+412,742,Atarashi Ōkawa-shi,
+413,742,Hitachinaka-shi Prime,
+414,742,Iyo-shi,
+415,742,New Asakura,
+416,743,ALT1,
+417,743,ALT2,
+418,743,ALT3,
+419,743,ALT4,
+420,756,Majestica,
+421,756,Paradasia,
+422,756,Solasia,New Venice Beach
+423,756,Wunderlund,
+424,758,Küçük,
+425,758,Yalpat,
+426,758,Belciler,
+427,758,Inci,
+428,758,Eliasov,
+429,758,Abas's Harbour,
+430,758,Tanaoglu,
+431,758,Eramishantsev,
+432,758,Avsar's Hold,
+433,761,Baytown,
+434,763,,Shizuoka
+435,770,MacArthur,
+436,770,Ridgeway,
+437,770,Shamrock,New Dublin
+438,782,Hornindal,New Vegårshei
+439,791,New Rolette,New Rolette City
+440,791,Norrby,
+441,804,Jinaye,
+442,804,Shanlu,
+443,804,Yangtze,Yang-Ku
+444,814,Copenwald,
+445,814,Katiasha,Logan City
+446,825,Courtney's End,Owens
+447,825,Fox's Square,
+448,825,Alix,
+449,825,East Branch,
+450,825,Gillette,
+451,828,New East Point,
+452,832,Reunion,
+453,832,Ellum,
+454,832,Trinity,Caddo City
+455,833,O'Donnell Archipelago,
+456,833,New Westfield Archipelago,
+457,833,Campbell Archipelago,
+458,833,Old Coria Archipelago,
+459,833,Mew Archipelago,
+460,833,Northbridge Archipelago,
+461,833,Huggins Archipelago,
+462,843,Arctiqua,
+463,843,Kellargo,
+464,843,Lanhold,
+465,843,McKenna,Wiedergeburt
+466,843,Neoasia,
+467,849,Arbergeiht,
+468,849,Goldwynn,
+469,849,Spina Planetia,Findler
+470,859,Major Farmer,Pettersen City Prime
+471,859,Minor Farmer,
+472,876,Liampo,
+473,876,Qingyuan,Ningbo
+474,881,Ahonen's Choice,
+475,883,Morschach Prime,
+476,883,Baie-du-Febvre,
+477,886,Kalifax,Elusian
+478,886,Ouanii,
+479,897,H1,
+480,899,Nen,
+481,899,Nin,Cocula
+482,899,Non,
+483,905,Halidon,
+484,905,Kearny,
+485,905,New Lanark,Tara
+486,917,Katamoros,Jobs City
+487,919,Da Alpha Archipelago,
+488,919,Da Beta Archipelago,
+489,919,Da Gamma Archipelago,
+490,919,Da Delta Archipelago,
+491,919,Da Epsilon Archipelago,
+492,919,Da Zeta Archipelago,
+493,919,Da Eta Archipelago,
+494,919,Da Theta Archipelago,
+495,924,Clausia,Stone City
+496,924,Gaineshi,
+497,937,Remus,
+498,937,Romulus,Harlech
+499,938,ZB-1,ZB-1 City
+500,946,Safety Harbor,
+501,946,Esperance,
+502,948,Blight,
+503,948,Erubis,Rolfshire;Stratopolis
+504,948,Karasia,Rolfshire
+505,950,Benjamin,
+506,950,Kelly's Mistake,
+507,957,Wāshuk,
+508,957,Nuova Casavatore,
+509,957,Bersone,
+510,957,Kotlasskiy,
+511,957,Benincasa,
+512,957,Villafranca Tirrena,
+513,958,Jezrael,
+514,959,Aulenti 1,
+515,959,Aulenti 2,
+516,969,Momkovo,Gorno Ablanovo
+517,969,North Cornwall,
+518,970,Frisinger Archipelago,
+519,970,Prohacka Archipelago,
+520,982,Sakata,Perea
+521,982,Radoncis,
+522,982,Medņevas pagasts,
+523,982,Anis,
+524,995,Greene,Guilded Halls
+525,995,Halbiero,
+526,997,Dagdha A,
+527,997,Dagdha B,
+528,997,Dagdha C,
+529,1006,El Largo,
+530,1006,El Minoro,
+531,1006,Gladius,
+532,1006,Morandi,Prosperity Point
+533,1011,Naskia,West Romaine
+534,1011,Worrens,
+535,1012,Kragnes,
+536,1012,Oswego,
+537,1020,Johnson,Awitelin Tsta
+538,1020,Williamson,
+539,1020,Cheyenne,
+540,1020,Alexander,
+541,1020,Lee,
+542,1020,Robinson,
+543,1025,,Rook
+544,1030,Dzereg Archipelago,
+545,1030,Chuko Archipelago,
+546,1030,New Shāhīn Dezh Archipelago,
+547,1030,Velike Lašče Archipelago,
+548,1030,New Arta Archipelago,
+549,1030,Ingria Archipelago,
+550,1030,Coutts Archipelago,
+551,1030,Xú Archipelago,
+552,1030,Ibaiti Archipelago,
+553,1037,Adapazarı,
+554,1039,,Mofestos
+555,1045,Awonera,
+556,1045,Dovejin,Iwanji
+557,1045,Sophrati,
+558,1050,Old Magway,Saint-Martin-les-Eaux
+559,1050,Enniskillen,
+560,1050,Wapella,
+561,1050,South Coventry,
+562,1050,New Kenneth,
+563,1050,Gordon,
+564,1061,Klondike,Whitehorse
+565,1061,Kungara,
+566,1061,Mogot,
+567,1062,Kuang's Choice,Luowa
+568,1062,Little Kuai,
+569,1062,Big Kuai,
+570,1062,Shui,
+571,1062,Zhan's Rock,
+572,1069,MopaniMunicipality,
+573,1069,Eufaula,
+574,1069,Gokase-chō,
+575,1069,Jayton,
+576,1071,,Gellen's Heights
+577,1073,New Umpire,
+578,1073,New Rača,
+579,1080,Sirius VI - Supercontinent,Calgary
+580,1080,Sirius VI-a - Bounty,Lost Hope
+581,1080,Hinterlands,
+582,1088,Edel,
+583,1088,Steen,Platinum City
+584,1099,New Scotland,New Glasgow
+585,1101,Baigelman,
+586,1101,Forbes's Plains,
+587,1108,Kings Marsh,
+588,1108,New Wombleton,
+589,1108,New Łeba,
+590,1108,New Soberton,
+591,1108,Surrey Heath,
+592,1108,New Frankley in Birmingham,
+593,1112,Everfrost,
+594,1112,Gladstone,New Mariotta
+595,1112,Hollonna,
+596,1112,Killingly,
+597,1112,Motherland,
+598,1114,Epimethius,Sunder Falls
+599,1114,Gehenna,
+600,1114,Perdition,
+601,1124,Aberdale,
+602,1124,Lestrade,Curitiba
+603,1124,Wessler,
+604,1137,Ezera,
+605,1137,Lothair,Skopje
+606,1137,Quan,
+607,1137,Rashida,
+608,1144,New Prádena,Västermo
+609,1144,New Brazos Country,
+610,1144,Tipes,
+611,1144,Kalyanpur,
+612,1157,Wanaque,
+613,1157,Valley,
+614,1157,Chicago,
+615,1157,Marostica,
+616,1159,Miles's Patch,New Rockaway
+617,1159,Red Wing,
+618,1165,Dulles,Triumph
+619,1165,Fellin,
+620,1165,Haranshire,
+621,1165,Rustov,
+622,1176,,Aphros
+623,1177,Africa,
+624,1177,Antarctica,
+625,1177,Asia,
+626,1177,Australia,
+627,1177,Europe,Geneva
+628,1177,North America,
+629,1177,South America,
+630,1178,,Koryo
+631,1185,Reniki,
+632,1185,Rusalaia,Freinze
+633,1199,Strijen Archipelago,Strijen Archipelago City
+634,1199,Papendrecht Archipelago,
+635,1200,Freda,
+636,1200,Olympus,Ecol City
+637,1210,Santa Lucía Montever,Bilobog
+638,1211,Angantyr,
+639,1211,Arngrim,Hjalmar
+640,1211,Heidrek,
+641,1211,Svafrlami,
+642,1213,Dimiceli,
+643,1213,Little O'Neal,
+644,1213,Big O'Neal,
+645,1213,Molla,
+646,1213,Stefan,
+647,1213,Kalawao,
+648,1220,West Milford,
+649,1220,New Saratoga Springs,
+650,1220,Céret,
+651,1220,New Zwijndrecht,
+652,1220,Pine Isl,
+653,1222,Awalia,
+654,1222,Luahali,Wanalulu
+655,1222,Lukahanna,
+656,1232,Greenstrom,Old Hørsholm
+657,1232,Crowley,
+658,1232,Lindholm,
+659,1232,Solheim's Plains,
+660,1232,Nordmo's Vind,
+661,1232,Bjørgans Kløften,
+662,1237,Blades,Municipality of Yellowhead
+663,1237,Dejyothin,
+664,1237,Kay's Wind,
+665,1248,Essex,
+666,1248,Sjardijin,Recital City
+667,1248,York,
+668,1258,Khesan,
+669,1258,Shokaku,
+670,1258,Xu-Lai,
+671,1258,Yokohama,Shenobi
+672,1273,Peninah,
+673,1273,Velvel,Noé
+674,1282,Gastagne,Gray Valley City
+675,1282,Hershaim,
+676,1282,Valius,
+677,1282,Wurscht,
+678,1282,Zeibleria,
+679,1287,,Beersheba
+680,1292,Azanov Archipelago,
+681,1292,Tuttle Archipelago,
+682,1294,Besitzland,Fulbright
+683,1308,,Duhr Prime
+684,1316,Delley-Portalban,Willadingen
+685,1316,New Des Moines,
