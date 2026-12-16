@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chaos March - API test</title>
+</head>
+<body>
+<h1>Chaos March - API test</h1>
+
+<h2>1. Connection</h2>
+<p>Web app URL (from Deploy &gt; Manage deployments):<br>
+<input id="url" size="90" placeholder="https://script.google.com/macros/s/.../exec">
+<button id="saveUrl">Save</button> <button id="ping">Ping</button></p>
+<p id="pingOut"></p>
+
+<h2>2. Log in</h2>
+<p>Player ID: <input id="pid" size="8" value="P002">
+Passphrase: <input id="pass" type="password" size="20">
+<button id="login">Log in</button></p>
+<p id="loginOut"></p>
+
+<div id="main" hidden>
+<h2>3. Your force</h2>
+<p id="who"></p>
+<p>Balance: <b id="balance"></b> C-Bills &nbsp; Held in bids: <b id="held"></b></p>
+
+<h3>Ledger</h3>
+<table border="1" cellpadding="3" id="ledger"></table>
+
+<div id="gm" hidden>
+<h2>GM: post a ledger entry</h2>
+<p>
+Player: <select id="gPlayer"></select>
+Amount: <input id="gAmount" size="10" placeholder="-250000">
+Category: <select id="gCategory"></select>
+Note: <input id="gNote" size="30">
+<button id="gPost">Post</button>
+</p>
+<p id="gOut"></p>
+</div>
+</div>
+
+<script>
+var CATEGORIES = ['Income','Contract payment','Salary','Purchase','Sale','Repair','Ammo','Bid hold',
+                  'Bid release','Transfer','Loan','Loan payment','Adjustment','Other'];
+var me = null;
+function $(id) { return document.getElementById(id); }
+function url() { return $('url').value.trim(); }
+function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+try { $('url').value = localStorage.getItem('cm_api_url') || ''; } catch (e) {}
+
+// text/plain body = a "simple" request, so the browser sends no preflight; Apps Script accepts it.
+async function api(body) {
+  if (!url()) throw new Error('Paste the web app URL first.');
+  var res = await fetch(url(), { method: 'POST', body: JSON.stringify(body) });
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Unknown error');
+  return data;
+}
+function auth() { return { player_id: $('pid').value.trim(), passphrase: $('pass').value }; }
+
+$('saveUrl').onclick = function () {
+  try { localStorage.setItem('cm_api_url', url()); $('pingOut').textContent = 'Saved.'; }
+  catch (e) { $('pingOut').textContent = 'Could not save in this browser; paste it each time.'; }
+};
+$('ping').onclick = async function () {
+  $('pingOut').textContent = 'Pinging...';
+  try { var r = await api({ action: 'ping' }); $('pingOut').textContent = 'OK: ' + r.message; }
+  catch (e) { $('pingOut').textContent = 'Failed: ' + e.message; }
+};
+
+$('login').onclick = async function () {
+  $('loginOut').textContent = 'Logging in...';
+  try {
+    var r = await api({ action: 'login', auth: auth() });
+    me = r.player;
+    $('loginOut').textContent = 'Logged in. Campaign date: ' + r.current_date;
+    $('main').hidden = false;
+    $('gm').hidden = !me.is_gm;
+    $('who').textContent = me.name + ' (' + me.player_id + ') - ' + me.force_name + (me.is_gm ? ' - GM' : '');
+    if (me.is_gm) setupGm();
+    await refresh();
+  } catch (e) { $('loginOut').textContent = 'Failed: ' + e.message; $('main').hidden = true; }
+};
+
+async function refresh() {
+  var p = await api({ action: 'read', auth: auth(), tab: 'Players' });
+  var l = await api({ action: 'read', auth: auth(), tab: 'Ledger' });
+  var mine = p.rows.filter(function (x) { return x.player_id === me.player_id; })[0] || {};
+  $('balance').textContent = fmt(mine.balance || 0);
+  $('held').textContent = fmt(mine.held_in_bids || 0);
+  var rows = l.rows.filter(function (x) { return x.player_id === me.player_id; });
+  var t = $('ledger');
+  t.innerHTML = '<tr><th>ID</th><th>Date</th><th>Amount</th><th>Category</th><th>Note</th></tr>';
+  rows.forEach(function (x) {
+    var tr = t.insertRow();
+    [x.ledger_id, x.date, fmt(x.amount), x.category, x.note].forEach(function (v) {
+      tr.insertCell().textContent = v;
+    });
+  });
+  window._players = p.rows;
+  if (me.is_gm) fillPlayers();
+}
+
+function setupGm() {
+  var c = $('gCategory');
+  if (!c.options.length) CATEGORIES.forEach(function (x) { c.add(new Option(x, x)); });
+}
+function fillPlayers() {
+  var s = $('gPlayer'), keep = s.value;
+  s.innerHTML = '';
+  window._players.forEach(function (p) { s.add(new Option(p.player_id + ' - ' + p.name, p.player_id)); });
+  if (keep) s.value = keep;
+}
+
+$('gPost').onclick = async function () {
+  $('gOut').textContent = 'Posting...';
+  try {
+    var r = await api({ action: 'post_ledger', auth: auth(), player_id: $('gPlayer').value,
+      amount: Number($('gAmount').value), category: $('gCategory').value, note: $('gNote').value });
+    $('gOut').textContent = 'Posted ' + r.ledger_id + '.';
+    await refresh();
+  } catch (e) { $('gOut').textContent = 'Failed: ' + e.message; }
+};
+</script>
+</body>
+</html>
