@@ -24,6 +24,18 @@ Passphrase: <input id="pass" type="password" size="20">
 <h2>Spacecraft</h2>
 <table border="1" cellpadding="3" id="ships"></table>
 <p id="transport"></p>
+
+<h2>Background and reputation</h2>
+<p id="repLine"></p>
+<table border="1" cellpadding="3" id="bgTable"></table>
+
+<h2>Command</h2>
+<p id="command"></p>
+
+<h2>Support staff and monthly payroll</h2>
+<table border="1" cellpadding="3" id="teams"></table>
+<p id="admin"></p>
+<table border="1" cellpadding="3" id="payroll"></table>
 </div>
 
 <script>
@@ -52,7 +64,7 @@ $('login').onclick = async function () {
     try { localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
     $('loginOut').textContent = '';
     $('main').hidden = false;
-    render(s, rules);
+    render(s, rules); renderSupportInfo(s);
   } catch (e) { $('loginOut').textContent = 'Failed: ' + e.message; $('main').hidden = true; }
 };
 
@@ -113,6 +125,25 @@ function render(s, rules) {
   var mechs = s.units.filter(function (u) { return u.kind === 'mech'; }).length, fighters = s.units.filter(function (u) { return u.kind === 'aerospace'; }).length;
   $('transport').innerHTML = esc("'Mechs: " + mechs + " of " + mb + " bays" + (mechs > mb ? ' - NOT ENOUGH BAYS' : '') +
     '. Fighters: ' + fighters + ' of ' + fb + ' bays' + (fighters > fb ? ' - NOT ENOUGH BAYS' : '') + '. Berths: ' + fmt(berths) + '.');
+}
+
+function renderSupportInfo(s) {
+  var sp = s.support; if (!sp) return;
+  var rp = s.reputation;
+  $('repLine').textContent = rp ? 'Reputation ' + rp.total + ', MRBC rating ' + rp.mrbc + '.' : '';
+  var bt = $('bgTable'); bt.innerHTML = '';
+  if ((s.backgrounds || []).length) bt.innerHTML = '<tr><th>Background</th><th>Effect</th><th>Choice</th></tr>';
+  (s.backgrounds || []).forEach(function (g) { var r = bt.insertRow(); [g.title, g.text, g.choice || ''].forEach(function (v) { r.insertCell().textContent = v; }); });
+  var c = sp.commander;
+  $('command').textContent = c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
+  var t = $('teams');
+  t.innerHTML = '<tr><th>Unit</th><th>Tech team quality</th><th>Monthly pay</th></tr>';
+  sp.teams.forEach(function (tm) { var r = t.insertRow(); [tm.unit, tm.quality, fmt(tm.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
+  $('admin').textContent = sp.admin.count + ' administrators. Berths needed ' + sp.berths.needed + ', available ' + sp.berths.available + (sp.berths.short ? ' (SHORT by ' + sp.berths.short + ')' : '') + '.';
+  var p = $('payroll');
+  p.innerHTML = '<tr><th>Group</th><th>Role</th><th>Name</th><th>Details</th><th>Count</th><th>Monthly pay</th></tr>';
+  sp.lines.forEach(function (l) { var r = p.insertRow(); [l.group, l.role, l.name, l.detail, l.count, fmt(l.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
+  var tr = p.insertRow(); tr.insertCell().innerHTML = '<b>Total</b>'; for (var i = 0; i < 4; i++) tr.insertCell(); tr.insertCell().innerHTML = '<b>' + fmt(sp.total_monthly) + ' C-Bills a month</b>';
 }
 </script>
 </body>
