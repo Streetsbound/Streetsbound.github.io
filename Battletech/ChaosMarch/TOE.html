@@ -31,6 +31,7 @@ Passphrase: <input id="pass" type="password" size="20">
 
 <h2>Command</h2>
 <p id="command"></p>
+<p id="scaLine"></p>
 
 <h2>Support staff and monthly payroll</h2>
 <table border="1" cellpadding="3" id="teams"></table>
@@ -134,6 +135,9 @@ function renderSupportInfo(s) {
   var bt = $('bgTable'); bt.innerHTML = '';
   if ((s.backgrounds || []).length) bt.innerHTML = '<tr><th>Background</th><th>Effect</th><th>Choice</th></tr>';
   (s.backgrounds || []).forEach(function (g) { var r = bt.insertRow(); [g.title, g.text, g.choice || ''].forEach(function (v) { r.insertCell().textContent = v; }); });
+  var sc = s.sca, lines = [];
+  if (sc) sc.officers.forEach(function (o) { if (o.scas.length) lines.push(o.name + ': ' + o.scas.map(function (a) { return a.name + (a.choice ? ' (' + a.choice + ')' : ''); }).join(', ')); });
+  $('scaLine').textContent = lines.length ? 'Special command abilities - ' + lines.join('; ') : 'No special command abilities.';
   var c = sp.commander;
   $('command').textContent = c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
   var t = $('teams');
