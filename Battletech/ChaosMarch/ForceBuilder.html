@@ -45,7 +45,9 @@ Weight class: <select id="wc"><option value="">any</option><option>Light</option
 
 <h3>Selected unit</h3>
 <p id="selInfo">None selected.</p>
-<p>Pilot experience: <select id="skill"></select> <button id="roll" disabled>Roll availability</button></p>
+<p>Pilot experience: <select id="skill"></select></p>
+<p>Special pilot abilities (optional): <select id="spa1"></select> <select id="spa2"></select> <span id="spaNote"></span></p>
+<p><button id="roll" disabled>Roll availability</button></p>
 <div id="offerBox"></div>
 
 <h3>Offers waiting for a decision</h3>
@@ -68,7 +70,7 @@ Administrators are added for you (1 per 10 non-administrators, halved for govern
 <h3>Technical teams</h3>
 <table border="1" cellpadding="3" id="teams"></table>
 <h3>Officers</h3>
-<p>Each lance has one lance leader. One of the lance leaders is your Force Commander, who rolls your Leadership, Tactics and Negotiation skills once (1d6 plus a bonus for experience).</p>
+<p>Each lance has one lance leader. One of the lance leaders is your Force Commander, who rolls your Leadership, Tactics, Negotiation and Strategy skills once (1d6 plus a bonus for experience).</p>
 <table border="1" cellpadding="3" id="officers"></table>
 <p>Force Commander: <select id="cmdSel"></select> <button id="cmdSet">Set Force Commander</button> <button id="cmdRoll">Roll commander skills</button></p>
 <p id="cmdInfo"></p>
@@ -165,6 +167,7 @@ $('login').onclick = async function () {
     rules = (await api({ action: 'build_rules' })).rules;
     fill($('allegiance'), rules.allegiances); fill($('allegiance2'), rules.allegiances);
     fill($('skill'), rules.skills.map(function (s) { return s.name; }), 'Regular');
+    refreshSpas();
     $('main').hidden = false;
     $('loginOut').textContent = 'Logged in as ' + r.player.name + '. Campaign date: ' + r.current_date + '.';
     await refresh();
@@ -225,6 +228,23 @@ $('changeAl').onclick = async function () {
   } catch (e) { $('fundsOut').textContent = 'Failed: ' + e.message; }
 };
 
+
+/* ---------- special pilot abilities ---------- */
+function refreshSpas() {
+  if (!rules) return;
+  var kind = selected ? selected.kind : $('kind').value, lim = rules.spa_limits[$('skill').value] || { n: 0, pts: 0 };
+  [$('spa1'), $('spa2')].forEach(function (sel, i) {
+    var keep = sel.value;
+    sel.innerHTML = ''; sel.add(new Option('(no ability)', ''));
+    rules.spas.filter(function (a) { return a.kinds.indexOf(kind) >= 0; }).forEach(function (a) { sel.add(new Option(a.name + ' (' + a.cost + ')', a.name)); });
+    sel.value = keep && lim.n > i ? keep : '';
+    sel.disabled = lim.n <= i;
+  });
+  $('spaNote').textContent = lim.n ? 'Up to ' + lim.n + ' abilit' + (lim.n === 1 ? 'y' : 'ies') + ', ' + lim.pts + ' points in all (cost in brackets). Each ability makes the availability roll 1 harder. Only one pilot per lance may start with abilities.'
+                                   : 'This experience level cannot have special abilities.';
+}
+$('skill').onchange = refreshSpas;
+
 /* ---------- search and select ---------- */
 $('search').onclick = async function () {
   $('searchInfo').textContent = 'Searching...';
@@ -250,7 +270,7 @@ $('search').onclick = async function () {
 function selectUnit(kind, u) {
   selected = { kind: kind, u: u };
   $('selInfo').textContent = u.name + ' (' + u.tonnage + ' t, ' + u.weight_class + ') - cost ' + fmt(u.cost_cbills) + ' C-Bills, base availability ' + baseAvail(kind, u);
-  $('roll').disabled = false; $('offerBox').innerHTML = ''; currentOffer = null;
+  $('roll').disabled = false; $('offerBox').innerHTML = ''; currentOffer = null; refreshSpas();
 }
 
 /* ---------- roll, buy, decline ---------- */
@@ -258,7 +278,8 @@ $('roll').onclick = async function () {
   if (!selected) return;
   $('offerBox').textContent = 'Rolling...';
   try {
-    var r = await api({ action: 'build_roll', kind: selected.kind, ref_unit_id: selected.u.unit_id, skill: $('skill').value });
+    var spas = [$('spa1').value, $('spa2').value].filter(Boolean);
+    var r = await api({ action: 'build_roll', kind: selected.kind, ref_unit_id: selected.u.unit_id, skill: $('skill').value, spas: spas });
     showOffer(r.offer, r.repeated);
     await refresh();
   } catch (e) { $('offerBox').textContent = 'Failed: ' + e.message; }
@@ -271,6 +292,7 @@ function showOffer(o, repeated) {
   h += '<table border="1" cellpadding="3">';
   [['Unit', o.name], ['Pilot experience', o.skill + ' (gunnery ' + o.gunnery + ' / piloting ' + o.piloting + ')'],
    ['Base availability', o.base_availability], ['Experience modifier', (o.experience_mod > 0 ? '+' : '') + o.experience_mod],
+   ['Special abilities', o.spas ? o.spas + ' (+' + o.spas.split(', ').length + ' to the target)' : 'none'],
    ['Target number', o.target], ['Your 2d6 roll', o.roll],
    ['Extra cost', met ? 'none (you met the target)' : 'x' + o.extra_multiplier + ' of the base cost'],
    ['Base cost', fmt(o.base_cost)], ['<b>Price</b>', '<b>' + fmt(o.price) + ' C-Bills</b>']].forEach(function (p) {
@@ -306,7 +328,7 @@ function renderPending(open) {
   t.innerHTML = '<tr><th>Unit</th><th>Experience</th><th>Target</th><th>Roll</th><th>Price</th><th></th></tr>';
   state.purchases.filter(function (p) { return p.status === 'Offered'; }).forEach(function (p) {
     var r = t.insertRow();
-    [p.name, p.skill, p.target, p.roll, fmt(p.price)].forEach(function (v) { r.insertCell().textContent = v; });
+    [p.name + (p.spas ? ' [' + p.spas + ']' : ''), p.skill, p.target, p.roll, fmt(p.price)].forEach(function (v) { r.insertCell().textContent = v; });
     var b = document.createElement('button'); b.textContent = 'Review';
     b.onclick = function () { showOffer(p, false); };
     r.insertCell().appendChild(b);
@@ -324,13 +346,13 @@ function renderTOE() {
   var forms = Object.keys(byForm).sort(function (a, c) { return a.localeCompare(c, undefined, { numeric: true }); });
   forms.forEach(function (f) {
     var list = byForm[f].sort(function (a, c) { return num(a.slot) - num(c.slot); });
-    h += '<h3>' + esc(f) + '</h3><table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Tons</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Price paid</th></tr>';
+    h += '<h3>' + esc(f) + '</h3><table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Tons</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Abilities</th><th>Price paid</th></tr>';
     for (var s = 1; s <= size; s++) {
       var u = list.filter(function (x) { return num(x.slot) === s; })[0];
-      if (!u) { h += '<tr><td>' + s + '</td><td colspan="6">(empty)</td></tr>'; continue; }
+      if (!u) { h += '<tr><td>' + s + '</td><td colspan="7">(empty)</td></tr>'; continue; }
       var p = pilots[u.pilot_id] || {};
       h += '<tr><td>' + s + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.tonnage) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) +
-           '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td><td>' + fmt(u.purchase_price) + '</td></tr>';
+           '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td><td>' + esc(p.special_abilities) + '</td><td>' + fmt(u.purchase_price) + '</td></tr>';
     }
     h += '</table>';
   });
@@ -426,7 +448,7 @@ function renderSupport(open) {
   var c = sp.commander;
   $('cmdInfo').textContent = !c.pilot_id ? 'No Force Commander chosen yet. If you do nothing, your first lance leader is chosen when you lock.' :
     c.name + ' (' + c.quality + ', ' + (c.bonus >= 0 ? '+' : '') + c.bonus + ' bonus). ' +
-    (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ' (dice ' + c.dice.join(', ') + ').' : 'Skills not rolled yet.');
+    (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + ' (dice ' + c.dice.join(', ') + ').' : 'Skills not rolled yet.');
 
   var a = sp.admin;
   $('adminInfo').textContent = a.non_admin + ' non-administrators (' + a.breakdown.combat_personnel + ' pilots and crew, ' + a.breakdown.tech_personnel + ' technical staff, ' +
