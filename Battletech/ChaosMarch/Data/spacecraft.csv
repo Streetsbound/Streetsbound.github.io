@@ -1,0 +1,3 @@
+ship_id,name,type,cost_cbills,rarity,docking_collars,mech_bays,fighter_bays,small_craft_bays,cargo_tons,crew,bay_personnel,passenger_capacity,starter_count,notes
+invader,Invader,JumpShip,500000000,Common,3,0,0,2,575.5,24,10,0,1,"DUMMY starter ship. Bays and crew from TRO: 3057 Revised (cargo = 287.5 + 288 tons)."
+leopard,Leopard,DropShip,,Average,,4,2,0,34,9,12,0,2,"DUMMY starter ship. Cost left blank until ships can be bought."
