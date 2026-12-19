@@ -9,7 +9,6 @@
 <p><a href="index.html">Back to Chaos March</a></p>
 
 <h2>Log in</h2>
-<p>Web app URL: <input id="url" size="70" placeholder="https://script.google.com/macros/s/.../exec"></p>
 <p>Player ID: <input id="pid" size="8">
 Passphrase: <input id="pass" type="password" size="20">
 <button id="login">Log in</button></p>
@@ -71,17 +70,19 @@ Weight class: <select id="wc"><option value="">any</option><option>Light</option
 </div>
 
 <script>
+// PUT YOUR WEB APP URL HERE (Deploy > Manage deployments > Web app URL, ends in /exec)
+var API_URL = 'https://script.google.com/macros/s/AKfycby2nQGq3TQ72GH1ryxCK4v5PeTPpk1S1XtpIoOWuMdwi_K4nG-Bs7YVdXfXqEvjL9Pt/exec';
 var rules = null, state = null, cat = {}, selected = null, currentYear = 3064, currentOffer = null;
 function $(id) { return document.getElementById(id); }
 function fmt(n) { return Number(n).toLocaleString('en-US'); }
 function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
-try { $('url').value = localStorage.getItem('cm_api_url') || ''; $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
+try { $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
 
 async function api(body) {
-  if (!$('url').value.trim()) throw new Error('Paste the web app URL first.');
+  if (API_URL.indexOf('PASTE_') === 0) throw new Error('The page owner has not set API_URL in ForceBuilder.html yet.');
   body.auth = { player_id: $('pid').value.trim(), passphrase: $('pass').value };
-  var res = await fetch($('url').value.trim(), { method: 'POST', body: JSON.stringify(body) });
+  var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
   var data = await res.json();
   if (!data.ok) throw new Error(data.error || 'Unknown error');
   return data;
@@ -127,7 +128,7 @@ $('login').onclick = async function () {
   $('loginOut').textContent = 'Logging in...';
   try {
     var r = await api({ action: 'login' });
-    try { localStorage.setItem('cm_api_url', $('url').value.trim()); localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
+    try { localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
     currentYear = parseInt(String(r.current_date).slice(0, 4), 10) || 3064;
     rules = (await api({ action: 'build_rules' })).rules;
     fill($('allegiance'), rules.allegiances); fill($('allegiance2'), rules.allegiances);
