@@ -97,13 +97,13 @@ function render(s, rules) {
     var label = (parent ? parent.name + ', ' : '') + (names[f] ? names[f].name : f);
     var ft = 0, fbv = 0; list.forEach(function (u) { ft += num(u.tonnage); fbv += num(u.battle_value); });
     h += '<h3>' + esc(label) + ' <small>(' + esc(f) + ')</small></h3>';
-    h += '<table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Type</th><th>Tons</th><th>BV</th><th>Status</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th></tr>';
+    h += '<table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Type</th><th>Tons</th><th>BV</th><th>Status</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Abilities</th></tr>';
     for (var i = 1; i <= size; i++) {
       var u = list.filter(function (x) { return num(x.slot) === i; })[0];
-      if (!u) { h += '<tr><td>' + i + '</td><td colspan="8">(empty)</td></tr>'; continue; }
+      if (!u) { h += '<tr><td>' + i + '</td><td colspan="9">(empty)</td></tr>'; continue; }
       var p = pilots[u.pilot_id] || {};
       h += '<tr><td>' + i + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.kind) + '</td><td>' + esc(u.tonnage) + '</td><td>' + fmt(u.battle_value) +
-           '</td><td>' + esc(u.status) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) + '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td></tr>';
+           '</td><td>' + esc(u.status) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) + '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td><td>' + esc(p.special_abilities) + '</td></tr>';
     }
     h += '<tr><td colspan="3"><b>Formation total</b></td><td>' + fmt(ft) + '</td><td>' + fmt(fbv) + '</td><td colspan="4"></td></tr></table>';
   });
@@ -135,7 +135,7 @@ function renderSupportInfo(s) {
   if ((s.backgrounds || []).length) bt.innerHTML = '<tr><th>Background</th><th>Effect</th><th>Choice</th></tr>';
   (s.backgrounds || []).forEach(function (g) { var r = bt.insertRow(); [g.title, g.text, g.choice || ''].forEach(function (v) { r.insertCell().textContent = v; }); });
   var c = sp.commander;
-  $('command').textContent = c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
+  $('command').textContent = c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
   var t = $('teams');
   t.innerHTML = '<tr><th>Unit</th><th>Tech team quality</th><th>Monthly pay</th></tr>';
   sp.teams.forEach(function (tm) { var r = t.insertRow(); [tm.unit, tm.quality, fmt(tm.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
