@@ -60,6 +60,38 @@ Weight class: <select id="wc"><option value="">any</option><option>Light</option
 <table border="1" cellpadding="3" id="shipTable"></table>
 <p id="transport"></p>
 
+<h2>Step 5: Support staff, officers and payroll</h2>
+<p>Every unit needs a technical team (1 technician and 6 astechs). They start at Regular. You can lower a team to Green to save salary.
+Raising a team to Veteran needs a 2d6 roll of 9 or more, and Elite needs 11 or more. Each team gets one roll for each, so a failed roll stays failed.
+Administrators are added for you (1 per 10 non-administrators, halved for government forces).</p>
+<p id="supportOut"></p>
+<h3>Technical teams</h3>
+<table border="1" cellpadding="3" id="teams"></table>
+<h3>Officers</h3>
+<p>Each lance has one lance leader. One of the lance leaders is your Force Commander, who rolls your Leadership, Tactics and Negotiation skills once (1d6 plus a bonus for experience).</p>
+<table border="1" cellpadding="3" id="officers"></table>
+<p>Force Commander: <select id="cmdSel"></select> <button id="cmdSet">Set Force Commander</button> <button id="cmdRoll">Roll commander skills</button></p>
+<p id="cmdInfo"></p>
+<h3>Administration</h3>
+<p id="adminInfo"></p>
+<h3>Berths for your people</h3>
+<p id="berthInfo"></p>
+<h3>Monthly payroll</h3>
+<table border="1" cellpadding="3" id="payroll"></table>
+
+<h2>Step 6: Special abilities and formations</h2>
+<p>Not available yet. The GM can reopen your force after this is added.</p>
+
+<h2>Step 7: Background and reputation</h2>
+<p>Roll once to find out your force's history: 1d3 backgrounds, each rolled on 3d6. Results can raise or lower your reputation, or change your starting money.
+Your reputation divided by 10, rounded down, is your MRBC rating. If you don't roll before locking, the roll is made for you.</p>
+<p><button id="bgRoll">Roll my background</button> <span id="bgOut"></span></p>
+<table border="1" cellpadding="3" id="bgTable"></table>
+<p id="fundsFx"></p>
+<h3>Reputation</h3>
+<table border="1" cellpadding="3" id="repTable"></table>
+<p id="repTotal"></p>
+
 <h2>Finish</h2>
 <p>Locking your force ends force creation. Whatever funds are left are divided by 1,000 (rounded up) and become your opening balance.</p>
 <p id="lockInfo"></p>
@@ -145,6 +177,10 @@ function fill(sel, list, pick) {
 }
 async function refresh() {
   state = await api({ action: 'build_state' });
+  if (state.build.force_code && state.build.build_status === 'Open' && state.support.teams.some(function (t) { return !t.staff_id; })) {
+    await api({ action: 'build_support' });      // creates tech teams and default lance leaders for new units
+    state = await api({ action: 'build_state' });
+  }
   render();
 }
 
@@ -163,15 +199,15 @@ function render() {
     row('Starting funds', fmt(b.build_funds) + ' C-Bills');
     row('Spent', fmt(b.spent) + ' C-Bills');
     row('Remaining', '<b>' + fmt(b.remaining) + '</b> C-Bills');
-    row('Opening balance if you lock now', fmt(b.opening_balance_if_locked) + ' C-Bills');
+    row('Opening balance if you lock now', fmt(b.opening_balance_if_locked) + ' (thousands)');
     row('Status', esc(b.build_status));
   }
   $('changeBox').hidden = !(started && open && state.purchases.length === 0);
   if (started) $('allegiance2').value = b.allegiance;
   ['roll', 'search', 'ships', 'lock', 'changeAl'].forEach(function (id) { $(id).disabled = started && !open; });
   $('roll').disabled = !selected || (started && !open);
-  renderPending(open); renderTOE(); renderShips(open);
-  $('lockInfo').textContent = 'Opening balance if locked now: ' + fmt(b.opening_balance_if_locked) + ' C-Bills (' + fmt(b.remaining) + ' left over).';
+  renderPending(open); renderTOE(); renderShips(open); renderSupport(open); renderBackground(open);
+  $('lockInfo').textContent = 'Opening balance if locked now: ' + fmt(b.opening_balance_if_locked) + ' (' + fmt(b.remaining) + ' C-Bills left over, before any background effects). MRBC rating ' + state.reputation.mrbc + '.';
   if (started && !open) $('lockOut').textContent = 'Your force is locked. Ask the GM if you need it reopened.';
 }
 
@@ -338,12 +374,120 @@ $('ships').onclick = async function () {
   try { await api({ action: 'build_take_ships' }); await refresh(); } catch (e) { $('transport').textContent = 'Failed: ' + e.message; }
 };
 
+
+/* ---------- step 5 ---------- */
+async function supportCall(body, outId) {
+  try { var r = await api(body); if (r.message) $('supportOut').textContent = r.message; else $('supportOut').textContent = ''; await refresh(); }
+  catch (e) { $('supportOut').textContent = 'Failed: ' + e.message; }
+}
+function renderSupport(open) {
+  var sp = state.support; if (!sp) return;
+  var pilotsById = {}; state.pilots.forEach(function (p) { pilotsById[p.pilot_id] = p; });
+
+  var t = $('teams');
+  t.innerHTML = '<tr><th>Unit</th><th>Team quality</th><th>Veteran roll</th><th>Elite roll</th><th>Monthly pay</th><th></th></tr>';
+  sp.teams.forEach(function (tm) {
+    var r = t.insertRow();
+    r.insertCell().textContent = tm.unit;
+    var sel = document.createElement('select');
+    ['Green', 'Regular', 'Veteran', 'Elite'].forEach(function (q) { sel.add(new Option(q, q)); });
+    sel.value = tm.quality; sel.disabled = !open || !tm.staff_id; r.insertCell().appendChild(sel);
+    r.insertCell().textContent = tm.vet_roll == null ? 'not rolled' : tm.vet_roll + (tm.vet_roll >= 9 ? ' (passed)' : ' (failed)');
+    r.insertCell().textContent = tm.elite_roll == null ? 'not rolled' : tm.elite_roll + (tm.elite_roll >= 11 ? ' (passed)' : ' (failed)');
+    r.insertCell().textContent = fmt(tm.monthly);
+    var b = document.createElement('button'); b.textContent = 'Set quality'; b.disabled = sel.disabled;
+    b.onclick = function () { supportCall({ action: 'build_tech_quality', staff_id: tm.staff_id, quality: sel.value }); };
+    r.insertCell().appendChild(b);
+  });
+
+  // officers per lance
+  var lances = {};
+  state.units.forEach(function (u) { (lances[u.formation_id] = lances[u.formation_id] || []).push(u); });
+  var ot = $('officers');
+  ot.innerHTML = '<tr><th>Lance</th><th>Lance leader</th><th></th></tr>';
+  Object.keys(lances).sort(function (a, c) { return a.localeCompare(c, undefined, { numeric: true }); }).forEach(function (f) {
+    var n = parseInt(f.split('-L')[1], 10), r = ot.insertRow(), sel = document.createElement('select');
+    r.insertCell().textContent = 'Lance ' + n;
+    lances[f].sort(function (a, c) { return num(a.slot) - num(c.slot); }).forEach(function (u) {
+      var p = pilotsById[u.pilot_id]; if (!p) return;
+      sel.add(new Option(p.name + ' (' + u.name + ')', p.pilot_id));
+      if (p.rank === 'O1' || p.rank === 'O3') sel.value = p.pilot_id;
+    });
+    sel.disabled = !open; r.insertCell().appendChild(sel);
+    var b = document.createElement('button'); b.textContent = 'Set lance leader'; b.disabled = !open;
+    b.onclick = function () { supportCall({ action: 'build_set_officer', lance: n, pilot_id: sel.value }); };
+    r.insertCell().appendChild(b);
+  });
+  var cs = $('cmdSel'); cs.innerHTML = '';
+  sp.officers.forEach(function (o) { cs.add(new Option(o.name + ' (' + o.unit + ')', o.pilot_id)); });
+  if (sp.commander.pilot_id) cs.value = sp.commander.pilot_id;
+  $('cmdSet').disabled = !open || !sp.officers.length;
+  $('cmdRoll').disabled = !open || !sp.commander.pilot_id || sp.commander.rolled;
+  var c = sp.commander;
+  $('cmdInfo').textContent = !c.pilot_id ? 'No Force Commander chosen yet. If you do nothing, your first lance leader is chosen when you lock.' :
+    c.name + ' (' + c.quality + ', ' + (c.bonus >= 0 ? '+' : '') + c.bonus + ' bonus). ' +
+    (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ' (dice ' + c.dice.join(', ') + ').' : 'Skills not rolled yet.');
+
+  var a = sp.admin;
+  $('adminInfo').textContent = a.non_admin + ' non-administrators (' + a.breakdown.combat_personnel + ' pilots and crew, ' + a.breakdown.tech_personnel + ' technical staff, ' +
+    a.breakdown.ship_crew + ' ship crew) need ' + a.base + ' administrators' + (sp.government ? ', halved for a government force to ' + a.count : '') + '. Monthly pay ' + fmt(a.monthly) + '.';
+
+  var bd = sp.berths;
+  $('berthInfo').innerHTML = esc('Your pilots, technical staff and administrators need ' + bd.needed + ' berths. Your ships have ' + bd.available + '. ') +
+    (bd.short > 0 ? '<b>' + esc('You are ' + bd.short + ' berths short. Converting about ' + bd.tons_to_convert + ' tons of cargo bay would cover it. Use the conversion box next to a ship in Step 4.') + '</b>' : esc('That is enough.'));
+
+  var p = $('payroll');
+  p.innerHTML = '<tr><th>Group</th><th>Role</th><th>Name</th><th>Details</th><th>Count</th><th>Monthly pay</th></tr>';
+  sp.lines.forEach(function (l) {
+    var r = p.insertRow();
+    [l.group, l.role, l.name, l.detail, l.count, fmt(l.monthly)].forEach(function (v) { r.insertCell().textContent = v; });
+  });
+  var tr = p.insertRow(); tr.insertCell().innerHTML = '<b>Total</b>'; tr.insertCell(); tr.insertCell(); tr.insertCell(); tr.insertCell(); tr.insertCell().innerHTML = '<b>' + fmt(sp.total_monthly) + ' C-Bills a month</b>';
+}
+$('cmdSet').onclick = function () { supportCall({ action: 'build_set_commander', pilot_id: $('cmdSel').value }); };
+$('cmdRoll').onclick = function () { supportCall({ action: 'build_roll_commander' }); };
+
+
+/* ---------- step 7 ---------- */
+function renderBackground(open) {
+  var bgs = state.backgrounds || [], rep = state.reputation, fx = state.funds_effects;
+  $('bgRoll').disabled = !open || bgs.length > 0;
+  var t = $('bgTable'); t.innerHTML = '';
+  if (bgs.length) t.innerHTML = '<tr><th>3d6</th><th>Background</th><th>Effect</th><th>Choice</th></tr>';
+  bgs.forEach(function (g) {
+    var r = t.insertRow();
+    [g.roll, g.title, g.text + (g.money ? ' (dice: ' + g.money_die + ')' : '')].forEach(function (v) { r.insertCell().textContent = v; });
+    var cell = r.insertCell();
+    if (g.choice_type) {
+      var sel = document.createElement('select'), list = g.choice_type === 'terrain' ? rules.terrains : rules.factions;
+      sel.add(new Option('(choose)', ''));
+      list.forEach(function (x) { sel.add(new Option(x, x)); });
+      sel.value = g.choice; sel.disabled = !open;
+      var b = document.createElement('button'); b.textContent = 'Save'; b.disabled = !open;
+      b.onclick = async function () {
+        try { await api({ action: 'build_set_bg_choice', bg_id: g.bg_id, choice: sel.value }); await refresh(); $('bgOut').textContent = 'Saved.'; }
+        catch (e) { $('bgOut').textContent = 'Failed: ' + e.message; }
+      };
+      cell.appendChild(sel); cell.appendChild(b);
+    } else cell.textContent = '-';
+  });
+  $('fundsFx').textContent = fx ? 'Money: ' + fmt(fx.leftover) + ' left from purchases' + (fx.had_debt_background ? ', lost to your debt background' : '') +
+    (fx.debt ? ', debt ' + fmt(fx.debt) : '') + (fx.bonus ? ', profit ' + fmt(fx.bonus) : '') + '. Opening balance if you lock now: ' + fmt(fx.opening) + ' (in thousands).' : '';
+  var rt = $('repTable'); rt.innerHTML = '<tr><th>Source</th><th>Points</th></tr>';
+  rep.parts.forEach(function (p) { var r = rt.insertRow(); r.insertCell().textContent = p.label; r.insertCell().textContent = (p.value > 0 ? '+' : '') + p.value; });
+  $('repTotal').innerHTML = '<b>Reputation ' + rep.total + ', MRBC rating ' + rep.mrbc + '</b> (average skill ' + rep.average_skill + ', ' + esc(rep.experience) + ')';
+}
+$('bgRoll').onclick = async function () {
+  try { var r = await api({ action: 'build_roll_background' }); $('bgOut').textContent = 'Rolled ' + r.backgrounds.length + ' background' + (r.backgrounds.length === 1 ? '' : 's') + '.'; await refresh(); }
+  catch (e) { $('bgOut').textContent = 'Failed: ' + e.message; }
+};
+
 /* ---------- lock ---------- */
 $('lock').onclick = async function () {
   if (!confirm('Lock your force? You will not be able to buy or change anything afterwards unless the GM reopens it.')) return;
   try {
     var r = await api({ action: 'build_lock' });
-    await refresh(); $('lockOut').textContent = 'Locked. Your opening balance is ' + fmt(r.opening_balance) + ' C-Bills.';
+    await refresh(); $('lockOut').textContent = 'Locked. Your opening balance is ' + fmt(r.opening_balance) + ' (thousands of C-Bills). MRBC rating ' + r.mrbc + '.';
   } catch (e) { $('lockOut').textContent = 'Failed: ' + e.message; }
 };
 </script>
