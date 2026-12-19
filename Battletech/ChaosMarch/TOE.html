@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chaos March - Table of Organization and Equipment</title>
+</head>
+<body>
+<h1>Table of Organization and Equipment</h1>
+<p><a href="index.html">Back to Chaos March</a> | <a href="ForceBuilder.html">Force creation</a></p>
+
+<h2>Log in</h2>
+<p>Player ID: <input id="pid" size="8">
+Passphrase: <input id="pass" type="password" size="20">
+<button id="login">Log in</button></p>
+<p id="loginOut"></p>
+
+<div id="main" hidden>
+<h2 id="title"></h2>
+<table border="1" cellpadding="3" id="summary"></table>
+
+<h2>Formations</h2>
+<div id="toe"></div>
+
+<h2>Spacecraft</h2>
+<table border="1" cellpadding="3" id="ships"></table>
+<p id="transport"></p>
+</div>
+
+<script>
+// PUT YOUR WEB APP URL HERE (Deploy > Manage deployments > Web app URL, ends in /exec)
+var API_URL = 'https://script.google.com/macros/s/AKfycby2nQGq3TQ72GH1ryxCK4v5PeTPpk1S1XtpIoOWuMdwi_K4nG-Bs7YVdXfXqEvjL9Pt/exec';
+
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return Number(n).toLocaleString('en-US'); }
+function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+try { $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
+
+async function api(body) {
+  body.auth = { player_id: $('pid').value.trim(), passphrase: $('pass').value };
+  var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Unknown error');
+  return data;
+}
+
+$('login').onclick = async function () {
+  $('loginOut').textContent = 'Logging in...';
+  try {
+    var rules = (await api({ action: 'build_rules' })).rules;
+    var s = await api({ action: 'build_state' });
+    try { localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
+    $('loginOut').textContent = '';
+    $('main').hidden = false;
+    render(s, rules);
+  } catch (e) { $('loginOut').textContent = 'Failed: ' + e.message; $('main').hidden = true; }
+};
+
+function render(s, rules) {
+  var b = s.build, size = rules.lance_size;
+  $('title').textContent = b.force_name + (b.force_code ? ' (' + b.force_code + ')' : '');
+  var pilots = {}; s.pilots.forEach(function (p) { pilots[p.pilot_id] = p; });
+  var tons = 0, bv = 0;
+  s.units.forEach(function (u) { tons += num(u.tonnage); bv += num(u.battle_value); });
+
+  var t = $('summary'); t.innerHTML = '';
+  function row(k, v) { var r = t.insertRow(); r.insertCell().innerHTML = '<b>' + k + '</b>'; r.insertCell().innerHTML = v; }
+  if (!b.force_code) { row('Status', 'You have not started force creation yet. Use the Force creation page.'); $('toe').innerHTML = ''; $('ships').innerHTML = ''; $('transport').textContent = ''; return; }
+  row('Allegiance', esc(b.allegiance));
+  row('Force creation', esc(b.build_status));
+  row('Units', s.units.length);
+  row('Total tonnage', fmt(tons) + ' t');
+  row('Total battle value', fmt(bv) + ' (before pilot skill)');
+  row('Pilots and crew', s.pilots.length);
+
+  var byForm = {};
+  s.units.forEach(function (u) { (byForm[u.formation_id] = byForm[u.formation_id] || []).push(u); });
+  var names = {}; s.formations.forEach(function (f) { names[f.formation_id] = f; });
+  var forms = Object.keys(byForm).sort(function (a, c) { return a.localeCompare(c, undefined, { numeric: true }); });
+  var h = '';
+  if (!forms.length) h = '<p>No units yet.</p>';
+  forms.forEach(function (f) {
+    var list = byForm[f].sort(function (a, c) { return num(a.slot) - num(c.slot); });
+    var parent = names[f] && names[f].parent_formation_id ? names[names[f].parent_formation_id] : null;
+    var label = (parent ? parent.name + ', ' : '') + (names[f] ? names[f].name : f);
+    var ft = 0, fbv = 0; list.forEach(function (u) { ft += num(u.tonnage); fbv += num(u.battle_value); });
+    h += '<h3>' + esc(label) + ' <small>(' + esc(f) + ')</small></h3>';
+    h += '<table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Type</th><th>Tons</th><th>BV</th><th>Status</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th></tr>';
+    for (var i = 1; i <= size; i++) {
+      var u = list.filter(function (x) { return num(x.slot) === i; })[0];
+      if (!u) { h += '<tr><td>' + i + '</td><td colspan="8">(empty)</td></tr>'; continue; }
+      var p = pilots[u.pilot_id] || {};
+      h += '<tr><td>' + i + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.kind) + '</td><td>' + esc(u.tonnage) + '</td><td>' + fmt(u.battle_value) +
+           '</td><td>' + esc(u.status) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) + '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td></tr>';
+    }
+    h += '<tr><td colspan="3"><b>Formation total</b></td><td>' + fmt(ft) + '</td><td>' + fmt(fbv) + '</td><td colspan="4"></td></tr></table>';
+  });
+  $('toe').innerHTML = h;
+
+  var st = $('ships'); st.innerHTML = '';
+  var mb = 0, fb = 0, berths = 0;
+  if (s.containers.length) {
+    st.innerHTML = '<tr><th>Ship</th><th>Type</th><th>Collars</th><th>Mech bays</th><th>Fighter bays</th><th>Small craft bays</th><th>Cargo tons</th><th>Crew</th><th>Berths</th></tr>';
+    s.containers.forEach(function (c) {
+      var bt = num(c.bay_personnel) + num(c.passenger_capacity) + num(c.converted_cargo_tons) * s.berths_per_ton;
+      mb += num(c.mech_bays); fb += num(c.fighter_bays); berths += bt;
+      var r = st.insertRow();
+      [c.name, c.type, c.docking_collars, c.mech_bays, c.fighter_bays, c.small_craft_bays,
+       (num(c.cargo_tons) - num(c.converted_cargo_tons)) + ' (' + num(c.converted_cargo_tons) + ' converted)', c.crew, fmt(bt)]
+        .forEach(function (v) { r.insertCell().textContent = v; });
+    });
+  }
+  var mechs = s.units.filter(function (u) { return u.kind === 'mech'; }).length, fighters = s.units.filter(function (u) { return u.kind === 'aerospace'; }).length;
+  $('transport').innerHTML = esc("'Mechs: " + mechs + " of " + mb + " bays" + (mechs > mb ? ' - NOT ENOUGH BAYS' : '') +
+    '. Fighters: ' + fighters + ' of ' + fb + ' bays' + (fighters > fb ? ' - NOT ENOUGH BAYS' : '') + '. Berths: ' + fmt(berths) + '.');
+}
+</script>
+</body>
+</html>
