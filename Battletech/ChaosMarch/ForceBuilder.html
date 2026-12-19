@@ -81,8 +81,17 @@ Administrators are added for you (1 per 10 non-administrators, halved for govern
 <h3>Monthly payroll</h3>
 <table border="1" cellpadding="3" id="payroll"></table>
 
-<h2>Step 6: Special abilities and formations</h2>
-<p>Not available yet. The GM can reopen your force after this is added.</p>
+<h2>Step 6: Special abilities</h2>
+<p>Special pilot abilities are picked when you buy a unit in Step 3. This is where you give your command officers special command abilities (SCAs).
+You may have one key officer for every 6 units (rounded up), and the Force Commander counts as one of them. Key officers are paid more.
+The number of different SCAs your force may have depends on its average experience. Each key officer may take one, and the Force Commander may take several.
+Formations are set up later on the force management page.</p>
+<p id="scaInfo"></p>
+<h3>Key officers</h3>
+<div id="keyOfficers"></div>
+<h3>Special command abilities</h3>
+<div id="scaBox"></div>
+<p id="scaOut"></p>
 
 <h2>Step 7: Background and reputation</h2>
 <p>Roll once to find out your force's history: 1d3 backgrounds, each rolled on 3d6. Results can raise or lower your reputation, or change your starting money.
@@ -209,7 +218,7 @@ function render() {
   if (started) $('allegiance2').value = b.allegiance;
   ['roll', 'search', 'ships', 'lock', 'changeAl'].forEach(function (id) { $(id).disabled = started && !open; });
   $('roll').disabled = !selected || (started && !open);
-  renderPending(open); renderTOE(); renderShips(open); renderSupport(open); renderBackground(open);
+  renderPending(open); renderTOE(); renderShips(open); renderSupport(open); renderSca(open); renderBackground(open);
   $('lockInfo').textContent = 'Opening balance if locked now: ' + fmt(b.opening_balance_if_locked) + ' (' + fmt(b.remaining) + ' C-Bills left over, before any background effects). MRBC rating ' + state.reputation.mrbc + '.';
   if (started && !open) $('lockOut').textContent = 'Your force is locked. Ask the GM if you need it reopened.';
 }
@@ -433,7 +442,7 @@ function renderSupport(open) {
     lances[f].sort(function (a, c) { return num(a.slot) - num(c.slot); }).forEach(function (u) {
       var p = pilotsById[u.pilot_id]; if (!p) return;
       sel.add(new Option(p.name + ' (' + u.name + ')', p.pilot_id));
-      if (p.rank === 'O1' || p.rank === 'O3') sel.value = p.pilot_id;
+      if (p.rank === 'O1' || p.rank === 'O2' || p.rank === 'O3') sel.value = p.pilot_id;
     });
     sel.disabled = !open; r.insertCell().appendChild(sel);
     var b = document.createElement('button'); b.textContent = 'Set lance leader'; b.disabled = !open;
@@ -469,6 +478,83 @@ function renderSupport(open) {
 $('cmdSet').onclick = function () { supportCall({ action: 'build_set_commander', pilot_id: $('cmdSel').value }); };
 $('cmdRoll').onclick = function () { supportCall({ action: 'build_roll_commander' }); };
 
+
+
+/* ---------- step 6: special command abilities ---------- */
+function scaDef(name) { return rules.scas.filter(function (d) { return d.name === name; })[0]; }
+function renderSca(open) {
+  var sca = state.sca; if (!sca) return;
+  $('scaInfo').textContent = 'Force experience: ' + sca.experience + ' (average skill ' + sca.average_skill + '). Different SCAs allowed: ' + sca.unique_allowed +
+    ' (in use: ' + (sca.unique_used.length ? sca.unique_used.join(', ') : 'none') + '). Key officers allowed: ' + sca.key_officers_allowed + ', including the Force Commander.' +
+    (sca.unique_allowed === 0 ? ' A force this green cannot use special command abilities.' : '');
+
+  // key officers
+  var ko = $('keyOfficers'); ko.innerHTML = '';
+  var cands = sca.leaders.filter(function (l) { return l.rank !== 'O3'; });
+  if (!cands.length) ko.textContent = 'You need a Force Commander and lance leaders first (Step 5).';
+  var boxes = [];
+  cands.forEach(function (l) {
+    var lab = document.createElement('label'), cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = l.rank === 'O2'; cb.disabled = !open; cb.value = l.pilot_id; boxes.push(cb);
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + l.name + ' (' + l.formation_id.split('-').slice(1).join('-') + ')'));
+    ko.appendChild(lab); ko.appendChild(document.createElement('br'));
+  });
+  if (cands.length) {
+    var kb = document.createElement('button'); kb.textContent = 'Save key officers'; kb.disabled = !open;
+    kb.onclick = async function () {
+      try { await api({ action: 'build_set_key_officers', pilot_ids: boxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) });
+        $('scaOut').textContent = 'Key officers saved.'; await refresh(); } catch (e) { $('scaOut').textContent = 'Failed: ' + e.message; }
+    };
+    ko.appendChild(kb);
+  }
+
+  // abilities per key officer
+  var box = $('scaBox'); box.innerHTML = '';
+  if (!sca.officers.length) box.textContent = 'No key officers yet.';
+  sca.officers.forEach(function (o) {
+    var slots = o.rank === 'O3' ? Math.max(1, sca.unique_allowed) : 1, div = document.createElement('div'), getters = [];
+    div.innerHTML = '<p><b>' + esc(o.name) + '</b> (' + (o.rank === 'O3' ? 'Force Commander' : 'key officer') + ', ' + esc(o.formation_id) + ')</p>';
+    for (var i = 0; i < slots; i++) (function (i) {
+      var row = document.createElement('p'), sel = document.createElement('select'), choice = document.createElement('span'), desc = document.createElement('small'), cur = o.scas[i];
+      sel.add(new Option('(none)', ''));
+      rules.scas.forEach(function (d) { sel.add(new Option(d.name, d.name)); });
+      sel.disabled = !open || sca.unique_allowed === 0;
+      var get = function () { return { name: sel.value, choice: '' }; };
+      function build() {
+        choice.innerHTML = ''; desc.textContent = ''; var d = scaDef(sel.value); get = function () { return { name: sel.value, choice: '' }; };
+        if (!d) return;
+        desc.textContent = ' ' + d.text;
+        var cur2 = cur && cur.name === d.name ? cur.choice : '';
+        function mkSel(list, val) { var s2 = document.createElement('select'); s2.add(new Option('(choose)', '')); list.forEach(function (x) { s2.add(new Option(x, x)); }); s2.value = val || ''; s2.disabled = !open; return s2; }
+        function mkMulti(list, vals) { var m = document.createElement('select'); m.multiple = true; m.size = list.length; list.forEach(function (x) { var op = new Option(x, x); op.selected = vals.indexOf(x) >= 0; m.add(op); }); m.disabled = !open; return m; }
+        function picked(m) { return Array.prototype.filter.call(m.options, function (o2) { return o2.selected; }).map(function (o2) { return o2.value; }); }
+        if (d.choice === 'faction') { var f = mkSel(rules.factions, cur2); choice.appendChild(f); get = function () { return { name: d.name, choice: f.value }; }; }
+        if (d.choice === 'spa') { var sp = mkSel(rules.spas.map(function (x) { return x.name; }), cur2); choice.appendChild(sp); get = function () { return { name: d.name, choice: sp.value }; }; }
+        if (d.choice === 'terrain_benefits') {
+          var parts = cur2.split(':'), t1 = mkSel(rules.terrains, parts[0].trim()), bm = mkMulti(rules.env_benefits, (parts[1] || '').split(',').map(function (x) { return x.trim(); }));
+          choice.appendChild(t1); choice.appendChild(bm);
+          get = function () { var b2 = picked(bm); return { name: d.name, choice: t1.value + (b2.length ? ': ' + b2.join(', ') : '') }; };
+        }
+        if (d.choice === 'tactical_benefits') {
+          var m2 = /^(.*?)(?:;\s*scenario:\s*(.*))?$/.exec(cur2), bm2 = mkMulti(rules.tac_benefits, m2[1].split(',').map(function (x) { return x.trim(); })), ti = document.createElement('input');
+          ti.size = 16; ti.placeholder = 'scenario type'; ti.value = m2[2] || ''; ti.disabled = !open; choice.appendChild(bm2); choice.appendChild(ti);
+          get = function () { var b3 = picked(bm2); return { name: d.name, choice: b3.join(', ') + (ti.value.trim() ? '; scenario: ' + ti.value.trim() : '') }; };
+        }
+      }
+      if (cur) sel.value = cur.name;
+      sel.onchange = build; build();
+      row.appendChild(sel); row.appendChild(document.createTextNode(' ')); row.appendChild(choice); row.appendChild(desc); div.appendChild(row);
+      getters.push(function () { return get(); });
+    })(i);
+    var sb = document.createElement('button'); sb.textContent = 'Save abilities for ' + o.name; sb.disabled = !open || sca.unique_allowed === 0;
+    sb.onclick = async function () {
+      var list = getters.map(function (g) { return g(); }).filter(function (x) { return x.name; });
+      try { await api({ action: 'build_set_sca', pilot_id: o.pilot_id, scas: list }); $('scaOut').textContent = 'Saved.'; await refresh(); }
+      catch (e) { $('scaOut').textContent = 'Failed: ' + e.message; }
+    };
+    div.appendChild(sb); box.appendChild(div);
+  });
+}
 
 /* ---------- step 7 ---------- */
 function renderBackground(open) {
