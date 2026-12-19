@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chaos March - Force creation</title>
+</head>
+<body>
+<h1>Force creation</h1>
+<p><a href="index.html">Back to Chaos March</a></p>
+
+<h2>Log in</h2>
+<p>Web app URL: <input id="url" size="70" placeholder="https://script.google.com/macros/s/.../exec"></p>
+<p>Player ID: <input id="pid" size="8">
+Passphrase: <input id="pass" type="password" size="20">
+<button id="login">Log in</button></p>
+<p id="loginOut"></p>
+
+<div id="main" hidden>
+
+<h2>Your force</h2>
+<table border="1" cellpadding="3" id="funds"></table>
+<div id="startBox" hidden>
+  <p>Step 1: choose who you fight for. Step 2: roll your starting funds (3d6, rolled once and kept).</p>
+  <p>Allegiance: <select id="allegiance"></select>
+  <button id="start">Start my force and roll funds</button></p>
+</div>
+<div id="changeBox" hidden>
+  <p>You can change allegiance until your first purchase roll (your 3d6 roll stays the same, the funds column changes):
+  <select id="allegiance2"></select> <button id="changeAl">Change allegiance</button></p>
+</div>
+<p id="fundsOut"></p>
+
+<div id="buildArea" hidden>
+
+<h2>Step 3: Buy units</h2>
+<p>Search for a unit, pick the pilot's experience, and roll for availability. Each pilot and crew comes free with the unit.
+If your roll meets the target you pay the listed cost; if not, you are shown a higher price and can accept or decline it.
+A declined unit can be tried again with a <b>different</b> experience level, but the same unit at the same level is never rolled twice.</p>
+<p>
+Type: <select id="kind"><option value="mech">'Mech</option><option value="vehicle">Combat vehicle</option><option value="aerospace">Aerospace fighter</option></select>
+Name contains: <input id="q" size="20">
+Weight class: <select id="wc"><option value="">any</option><option>Light</option><option>Medium</option><option>Heavy</option><option>Assault</option></select>
+<button id="search">Search</button> <span id="searchInfo"></span>
+</p>
+<table border="1" cellpadding="3" id="results"></table>
+
+<h3>Selected unit</h3>
+<p id="selInfo">None selected.</p>
+<p>Pilot experience: <select id="skill"></select> <button id="roll" disabled>Roll availability</button></p>
+<div id="offerBox"></div>
+
+<h3>Offers waiting for a decision</h3>
+<table border="1" cellpadding="3" id="pending"></table>
+
+<h2>Your table of organization (TO&amp;E)</h2>
+<div id="toe"></div>
+
+<h2>Step 4: Spacecraft</h2>
+<p>Every force gets one JumpShip and two DropShips free (placeholders for now).</p>
+<p><button id="ships">Take my starter ships</button></p>
+<table border="1" cellpadding="3" id="shipTable"></table>
+<p id="transport"></p>
+
+<h2>Finish</h2>
+<p>Locking your force ends force creation. Whatever funds are left are divided by 1,000 (rounded up) and become your opening balance.</p>
+<p id="lockInfo"></p>
+<p><button id="lock">Lock my force</button></p>
+<p id="lockOut"></p>
+</div>
+
+</div>
+
+<script>
+var rules = null, state = null, cat = {}, selected = null, currentYear = 3064, currentOffer = null;
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return Number(n).toLocaleString('en-US'); }
+function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+try { $('url').value = localStorage.getItem('cm_api_url') || ''; $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
+
+async function api(body) {
+  if (!$('url').value.trim()) throw new Error('Paste the web app URL first.');
+  body.auth = { player_id: $('pid').value.trim(), passphrase: $('pass').value };
+  var res = await fetch($('url').value.trim(), { method: 'POST', body: JSON.stringify(body) });
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Unknown error');
+  return data;
+}
+
+function parseCSV(text) {
+  var rows = [], row = [], f = '', q = false, i, c;
+  for (i = 0; i < text.length; i++) {
+    c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  var head = rows.shift() || [];
+  return rows.filter(function (r) { return r.length > 1; }).map(function (r) {
+    var o = {}; head.forEach(function (h, k) { o[h] = r[k] === undefined ? '' : r[k]; }); return o;
+  });
+}
+async function loadCatalog(kind) {
+  if (cat[kind]) return cat[kind];
+  var file = { mech: 'mechs.csv', vehicle: 'vehicles.csv', aerospace: 'aerospace.csv' }[kind];
+  var r = await fetch('data/' + file, { cache: 'no-store' });
+  if (!r.ok) throw new Error('Could not load data/' + file + ' (' + r.status + ')');
+  cat[kind] = parseCSV(await r.text());
+  return cat[kind];
+}
+
+/* same rule as the server uses, for display only (the server decides the real value) */
+function baseAvail(kind, u) {
+  var wc = u.weight_class, t = u.unit_type || '', ton = num(u.tonnage);
+  if (kind === 'mech' && (/LAM/i.test(t) || ton > 100)) return 0;
+  if (kind === 'vehicle' && /super/i.test(wc)) return 0;
+  if (kind === 'aerospace' && /Conventional/i.test(t)) return 5;
+  var v = rules.base_availability[kind][wc];
+  return v === undefined ? '?' : v;
+}
+
+/* ---------- login ---------- */
+$('login').onclick = async function () {
+  $('loginOut').textContent = 'Logging in...';
+  try {
+    var r = await api({ action: 'login' });
+    try { localStorage.setItem('cm_api_url', $('url').value.trim()); localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
+    currentYear = parseInt(String(r.current_date).slice(0, 4), 10) || 3064;
+    rules = (await api({ action: 'build_rules' })).rules;
+    fill($('allegiance'), rules.allegiances); fill($('allegiance2'), rules.allegiances);
+    fill($('skill'), rules.skills.map(function (s) { return s.name; }), 'Regular');
+    $('main').hidden = false;
+    $('loginOut').textContent = 'Logged in as ' + r.player.name + '. Campaign date: ' + r.current_date + '.';
+    await refresh();
+  } catch (e) { $('loginOut').textContent = 'Failed: ' + e.message; $('main').hidden = true; }
+};
+function fill(sel, list, pick) {
+  sel.innerHTML = '';
+  list.forEach(function (x) { sel.add(new Option(x, x)); });
+  if (pick) sel.value = pick;
+}
+async function refresh() {
+  state = await api({ action: 'build_state' });
+  render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  var b = state.build, started = !!b.force_code, open = b.build_status === 'Open';
+  $('startBox').hidden = started;
+  $('buildArea').hidden = !started;
+  var t = $('funds');
+  t.innerHTML = '';
+  function row(k, v) { var r = t.insertRow(); r.insertCell().innerHTML = '<b>' + k + '</b>'; r.insertCell().innerHTML = v; }
+  row('Force', esc(b.force_name) + (started ? ' (' + esc(b.force_code) + ')' : ''));
+  if (started) {
+    row('Allegiance', esc(b.allegiance));
+    row('Funds roll (3d6)', esc(b.build_roll));
+    row('Starting funds', fmt(b.build_funds) + ' C-Bills');
+    row('Spent', fmt(b.spent) + ' C-Bills');
+    row('Remaining', '<b>' + fmt(b.remaining) + '</b> C-Bills');
+    row('Opening balance if you lock now', fmt(b.opening_balance_if_locked) + ' C-Bills');
+    row('Status', esc(b.build_status));
+  }
+  $('changeBox').hidden = !(started && open && state.purchases.length === 0);
+  if (started) $('allegiance2').value = b.allegiance;
+  ['roll', 'search', 'ships', 'lock', 'changeAl'].forEach(function (id) { $(id).disabled = started && !open; });
+  $('roll').disabled = !selected || (started && !open);
+  renderPending(open); renderTOE(); renderShips(open);
+  $('lockInfo').textContent = 'Opening balance if locked now: ' + fmt(b.opening_balance_if_locked) + ' C-Bills (' + fmt(b.remaining) + ' left over).';
+  if (started && !open) $('lockOut').textContent = 'Your force is locked. Ask the GM if you need it reopened.';
+}
+
+$('start').onclick = async function () {
+  $('fundsOut').textContent = 'Rolling...';
+  try {
+    var r = await api({ action: 'build_start', allegiance: $('allegiance').value });
+    $('fundsOut').textContent = 'You rolled ' + r.roll + ' for ' + fmt(r.funds) + ' C-Bills. Your force code is ' + r.force_code + '.';
+    await refresh();
+  } catch (e) { $('fundsOut').textContent = 'Failed: ' + e.message; }
+};
+$('changeAl').onclick = async function () {
+  try { var r = await api({ action: 'build_set_allegiance', allegiance: $('allegiance2').value });
+    $('fundsOut').textContent = 'Allegiance changed. Starting funds are now ' + fmt(r.funds) + ' C-Bills.'; await refresh();
+  } catch (e) { $('fundsOut').textContent = 'Failed: ' + e.message; }
+};
+
+/* ---------- search and select ---------- */
+$('search').onclick = async function () {
+  $('searchInfo').textContent = 'Searching...';
+  try {
+    var kind = $('kind').value, rows = await loadCatalog(kind);
+    var words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), wc = $('wc').value;
+    var hits = rows.filter(function (u) {
+      if (u.data_complete !== '1' || num(u.cost_cbills) <= 0 || num(u.date_introduced) > currentYear) return false;
+      if (wc && u.weight_class !== wc) return false;
+      var n = u.name.toLowerCase();
+      return words.every(function (w) { return n.indexOf(w) >= 0; });
+    }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    $('searchInfo').textContent = hits.length + ' found' + (hits.length > 40 ? ' (showing the first 40; narrow your search)' : '');
+    var t = $('results'); t.innerHTML = '<tr><th></th><th>Name</th><th>Tons</th><th>Class</th><th>Type</th><th>BV</th><th>Cost (C-Bills)</th><th>Base availability</th></tr>';
+    hits.slice(0, 40).forEach(function (u) {
+      var r = t.insertRow(), b = document.createElement('button'); b.textContent = 'Select';
+      b.onclick = function () { selectUnit(kind, u); };
+      r.insertCell().appendChild(b);
+      [u.name, u.tonnage, u.weight_class, u.unit_type, u.battle_value, fmt(u.cost_cbills), baseAvail(kind, u)].forEach(function (v) { r.insertCell().textContent = v; });
+    });
+  } catch (e) { $('searchInfo').textContent = 'Failed: ' + e.message; }
+};
+function selectUnit(kind, u) {
+  selected = { kind: kind, u: u };
+  $('selInfo').textContent = u.name + ' (' + u.tonnage + ' t, ' + u.weight_class + ') - cost ' + fmt(u.cost_cbills) + ' C-Bills, base availability ' + baseAvail(kind, u);
+  $('roll').disabled = false; $('offerBox').innerHTML = ''; currentOffer = null;
+}
+
+/* ---------- roll, buy, decline ---------- */
+$('roll').onclick = async function () {
+  if (!selected) return;
+  $('offerBox').textContent = 'Rolling...';
+  try {
+    var r = await api({ action: 'build_roll', kind: selected.kind, ref_unit_id: selected.u.unit_id, skill: $('skill').value });
+    showOffer(r.offer, r.repeated);
+    await refresh();
+  } catch (e) { $('offerBox').textContent = 'Failed: ' + e.message; }
+};
+function showOffer(o, repeated) {
+  currentOffer = o;
+  var met = num(o.roll) >= num(o.target), open = state.build.build_status === 'Open';
+  var h = '';
+  if (repeated) h += '<p>You already rolled for this unit at this experience level, so that result stands.</p>';
+  h += '<table border="1" cellpadding="3">';
+  [['Unit', o.name], ['Pilot experience', o.skill + ' (gunnery ' + o.gunnery + ' / piloting ' + o.piloting + ')'],
+   ['Base availability', o.base_availability], ['Experience modifier', (o.experience_mod > 0 ? '+' : '') + o.experience_mod],
+   ['Target number', o.target], ['Your 2d6 roll', o.roll],
+   ['Extra cost', met ? 'none (you met the target)' : 'x' + o.extra_multiplier + ' of the base cost'],
+   ['Base cost', fmt(o.base_cost)], ['<b>Price</b>', '<b>' + fmt(o.price) + ' C-Bills</b>']].forEach(function (p) {
+    h += '<tr><td>' + p[0] + '</td><td>' + esc(p[1]).replace('&lt;b&gt;', '').replace('&lt;/b&gt;', '') + '</td></tr>';
+  });
+  h += '</table>';
+  if (o.status === 'Offered' && open) {
+    h += '<p>Pilot name: <input id="pname" size="25"> Lance: <select id="lance"><option value="">first with room</option>';
+    for (var i = 1; i <= rules.max_lances; i++) h += '<option value="' + i + '">Lance ' + i + '</option>';
+    h += '</select> <button id="buy">Buy for ' + fmt(o.price) + '</button> <button id="decline">Decline</button></p>';
+  } else {
+    h += '<p>Status: ' + esc(o.status) + (o.status === 'Declined' ? '. To try this unit again, choose a different experience level.' : '') + '</p>';
+  }
+  h += '<p id="buyOut"></p>';
+  $('offerBox').innerHTML = h;
+  if ($('buy')) {
+    $('buy').onclick = async function () {
+      try {
+        var r = await api({ action: 'build_buy', purchase_id: o.purchase_id, pilot_name: $('pname').value, lance: $('lance').value });
+        $('offerBox').innerHTML = '<p>Bought. ' + esc(o.name) + ' is in ' + esc(r.formation_id) + ', slot ' + r.slot + '. You have ' + fmt(r.remaining) + ' C-Bills left.</p>';
+        currentOffer = null; await refresh();
+      } catch (e) { $('buyOut').textContent = 'Failed: ' + e.message; }
+    };
+    $('decline').onclick = async function () {
+      try { await api({ action: 'build_decline', purchase_id: o.purchase_id });
+        $('offerBox').innerHTML = '<p>Declined. You can try this unit again at a different experience level.</p>'; currentOffer = null; await refresh();
+      } catch (e) { $('buyOut').textContent = 'Failed: ' + e.message; }
+    };
+  }
+}
+function renderPending(open) {
+  var t = $('pending');
+  t.innerHTML = '<tr><th>Unit</th><th>Experience</th><th>Target</th><th>Roll</th><th>Price</th><th></th></tr>';
+  state.purchases.filter(function (p) { return p.status === 'Offered'; }).forEach(function (p) {
+    var r = t.insertRow();
+    [p.name, p.skill, p.target, p.roll, fmt(p.price)].forEach(function (v) { r.insertCell().textContent = v; });
+    var b = document.createElement('button'); b.textContent = 'Review';
+    b.onclick = function () { showOffer(p, false); };
+    r.insertCell().appendChild(b);
+  });
+}
+
+/* ---------- TO&E ---------- */
+function renderTOE() {
+  var b = state.build, units = state.units, pilots = {}, size = rules.lance_size;
+  state.pilots.forEach(function (p) { pilots[p.pilot_id] = p; });
+  var byForm = {};
+  units.forEach(function (u) { (byForm[u.formation_id] = byForm[u.formation_id] || []).push(u); });
+  var h = '';
+  if (!units.length) h = '<p>No units yet.</p>';
+  var forms = Object.keys(byForm).sort(function (a, c) { return a.localeCompare(c, undefined, { numeric: true }); });
+  forms.forEach(function (f) {
+    var list = byForm[f].sort(function (a, c) { return num(a.slot) - num(c.slot); });
+    h += '<h3>' + esc(f) + '</h3><table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Tons</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Price paid</th></tr>';
+    for (var s = 1; s <= size; s++) {
+      var u = list.filter(function (x) { return num(x.slot) === s; })[0];
+      if (!u) { h += '<tr><td>' + s + '</td><td colspan="6">(empty)</td></tr>'; continue; }
+      var p = pilots[u.pilot_id] || {};
+      h += '<tr><td>' + s + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.tonnage) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) +
+           '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td><td>' + fmt(u.purchase_price) + '</td></tr>';
+    }
+    h += '</table>';
+  });
+  if (units.length) h += '<p>' + units.length + ' units, total battle value ' + fmt(units.reduce(function (s, u) { return s + num(u.battle_value); }, 0)) + ' (before pilot skill).</p>';
+  $('toe').innerHTML = h;
+}
+
+/* ---------- spacecraft ---------- */
+function berthsOf(c) { return num(c.bay_personnel) + num(c.passenger_capacity) + num(c.converted_cargo_tons) * state.berths_per_ton; }
+function renderShips(open) {
+  var t = $('shipTable'), cs = state.containers;
+  $('ships').hidden = cs.length > 0;
+  t.innerHTML = '';
+  if (!cs.length) { $('transport').textContent = ''; return; }
+  t.innerHTML = '<tr><th>Ship</th><th>Type</th><th>Collars</th><th>Mech bays</th><th>Fighter bays</th><th>Small craft bays</th><th>Cargo tons (left)</th><th>Crew</th><th>Berths</th><th>Convert cargo tons to berths</th></tr>';
+  cs.forEach(function (c) {
+    var r = t.insertRow();
+    [c.name, c.type, c.docking_collars, c.mech_bays, c.fighter_bays, c.small_craft_bays,
+     (num(c.cargo_tons) - num(c.converted_cargo_tons)) + ' of ' + c.cargo_tons, c.crew,
+     berthsOf(c) + ' (' + c.bay_personnel + ' bay personnel + ' + num(c.converted_cargo_tons) * state.berths_per_ton + ' converted)'].forEach(function (v) { r.insertCell().textContent = v; });
+    var cell = r.insertCell(), inp = document.createElement('input'), b = document.createElement('button');
+    inp.size = 5; inp.value = num(c.converted_cargo_tons); b.textContent = 'Set tons converted'; b.disabled = !open;
+    b.onclick = async function () {
+      try { var res = await api({ action: 'build_convert_cargo', container_id: c.container_id, tons: Number(inp.value) });
+        $('transport').textContent = 'Converted ' + res.converted_cargo_tons + ' tons (' + res.berths_gained + ' berths).'; await refresh();
+      } catch (e) { $('transport').textContent = 'Failed: ' + e.message; }
+    };
+    cell.appendChild(inp); cell.appendChild(document.createTextNode(' tons ')); cell.appendChild(b);
+  });
+  var mechs = state.units.filter(function (u) { return u.kind === 'mech'; }).length,
+      fighters = state.units.filter(function (u) { return u.kind === 'aerospace'; }).length;
+  var mb = 0, fb = 0, berths = 0;
+  cs.forEach(function (c) { mb += num(c.mech_bays); fb += num(c.fighter_bays); berths += berthsOf(c); });
+  var msg = [];
+  msg.push("'Mech bays: " + mechs + ' of your \'Mechs, ' + mb + ' bays' + (mechs > mb ? ' - NOT ENOUGH BAYS' : ''));
+  msg.push('Fighter bays: ' + fighters + ' fighters, ' + fb + ' bays' + (fighters > fb ? ' - NOT ENOUGH BAYS' : ''));
+  msg.push('Berths for support personnel: ' + berths + ' (needs depend on the support staff you will add in Step 5).');
+  $('transport').innerHTML = msg.map(esc).join('<br>');
+}
+$('ships').onclick = async function () {
+  try { await api({ action: 'build_take_ships' }); await refresh(); } catch (e) { $('transport').textContent = 'Failed: ' + e.message; }
+};
+
+/* ---------- lock ---------- */
+$('lock').onclick = async function () {
+  if (!confirm('Lock your force? You will not be able to buy or change anything afterwards unless the GM reopens it.')) return;
+  try {
+    var r = await api({ action: 'build_lock' });
+    await refresh(); $('lockOut').textContent = 'Locked. Your opening balance is ' + fmt(r.opening_balance) + ' C-Bills.';
+  } catch (e) { $('lockOut').textContent = 'Failed: ' + e.message; }
+};
+</script>
+</body>
+</html>
