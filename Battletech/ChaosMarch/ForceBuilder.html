@@ -7,15 +7,15 @@
 <body>
 <h1>Force creation</h1>
 <p><a href="index.html">Back to Chaos March</a></p>
-
+ 
 <h2>Log in</h2>
-<p>Player ID: <input id="pid" size="8">
+<p>Player: <select id="pid"></select>
 Passphrase: <input id="pass" type="password" size="20">
 <button id="login">Log in</button></p>
 <p id="loginOut"></p>
-
+ 
 <div id="main" hidden>
-
+ 
 <h2>Your force</h2>
 <table border="1" cellpadding="3" id="funds"></table>
 <div id="startBox" hidden>
@@ -28,9 +28,9 @@ Passphrase: <input id="pass" type="password" size="20">
   <select id="allegiance2"></select> <button id="changeAl">Change allegiance</button></p>
 </div>
 <p id="fundsOut"></p>
-
+ 
 <div id="buildArea" hidden>
-
+ 
 <h2>Step 3: Buy units</h2>
 <p>Search for a unit, pick the pilot's experience, and roll for availability. Each pilot and crew comes free with the unit.
 If your roll meets the target you pay the listed cost; if not, you are shown a higher price and can accept or decline it.
@@ -42,26 +42,26 @@ Weight class: <select id="wc"><option value="">any</option><option>Light</option
 <button id="search">Search</button> <span id="searchInfo"></span>
 </p>
 <table border="1" cellpadding="3" id="results"></table>
-
+ 
 <h3>Selected unit</h3>
 <p id="selInfo">None selected.</p>
 <p>Pilot experience: <select id="skill"></select></p>
 <p>Special pilot abilities (optional): <select id="spa1"></select> <select id="spa2"></select> <span id="spaNote"></span></p>
 <p><button id="roll" disabled>Roll availability</button></p>
 <div id="offerBox"></div>
-
+ 
 <h3>Offers waiting for a decision</h3>
 <table border="1" cellpadding="3" id="pending"></table>
-
+ 
 <h2>Your table of organization (TO&amp;E)</h2>
 <div id="toe"></div>
-
+ 
 <h2>Step 4: Spacecraft</h2>
 <p>Every force gets one JumpShip and two DropShips free (placeholders for now).</p>
 <p><button id="ships">Take my starter ships</button></p>
 <table border="1" cellpadding="3" id="shipTable"></table>
 <p id="transport"></p>
-
+ 
 <h2>Step 5: Support staff, officers and payroll</h2>
 <p>Every unit needs a technical team (1 technician and 6 astechs). They start at Regular. You can lower a team to Green to save salary.
 Raising a team to Veteran needs a 2d6 roll of 9 or more, and Elite needs 11 or more. Each team gets one roll for each, so a failed roll stays failed.
@@ -70,7 +70,7 @@ Administrators are added for you (1 per 10 non-administrators, halved for govern
 <h3>Technical teams</h3>
 <table border="1" cellpadding="3" id="teams"></table>
 <h3>Officers</h3>
-<p>Each lance has one lance leader. One of the lance leaders is your Force Commander, who rolls your Leadership, Tactics, Negotiation and Strategy skills once (1d6 plus a bonus for experience).</p>
+<p>Each lance starts with one lance leader (you can change officers and ranks later on the TO&amp;E page). One of the lance leaders is your Force Commander, who rolls your Leadership, Tactics, Negotiation and Strategy skills once (1d6 plus a bonus for experience).</p>
 <table border="1" cellpadding="3" id="officers"></table>
 <p>Force Commander: <select id="cmdSel"></select> <button id="cmdSet">Set Force Commander</button> <button id="cmdRoll">Roll commander skills</button></p>
 <p id="cmdInfo"></p>
@@ -80,7 +80,7 @@ Administrators are added for you (1 per 10 non-administrators, halved for govern
 <p id="berthInfo"></p>
 <h3>Monthly payroll</h3>
 <table border="1" cellpadding="3" id="payroll"></table>
-
+ 
 <h2>Step 6: Special abilities</h2>
 <p>Special pilot abilities are picked when you buy a unit in Step 3. This is where you give your command officers special command abilities (SCAs).
 You may have one key officer for every 6 units (rounded up), and the Force Commander counts as one of them. Key officers are paid more.
@@ -92,7 +92,7 @@ Formations are set up later on the force management page.</p>
 <h3>Special command abilities</h3>
 <div id="scaBox"></div>
 <p id="scaOut"></p>
-
+ 
 <h2>Step 7: Background and reputation</h2>
 <p>Roll once to find out your force's history: 1d3 backgrounds, each rolled on 3d6. Results can raise or lower your reputation, or change your starting money.
 Your reputation divided by 10, rounded down, is your MRBC rating. If you don't roll before locking, the roll is made for you.</p>
@@ -102,16 +102,16 @@ Your reputation divided by 10, rounded down, is your MRBC rating. If you don't r
 <h3>Reputation</h3>
 <table border="1" cellpadding="3" id="repTable"></table>
 <p id="repTotal"></p>
-
+ 
 <h2>Finish</h2>
 <p>Locking your force ends force creation. Whatever funds are left are divided by 1,000 (rounded up) and become your opening balance.</p>
 <p id="lockInfo"></p>
 <p><button id="lock">Lock my force</button></p>
 <p id="lockOut"></p>
 </div>
-
+ 
 </div>
-
+ 
 <script>
 // PUT YOUR WEB APP URL HERE (Deploy > Manage deployments > Web app URL, ends in /exec)
 var API_URL = 'https://script.google.com/macros/s/AKfycby2nQGq3TQ72GH1ryxCK4v5PeTPpk1S1XtpIoOWuMdwi_K4nG-Bs7YVdXfXqEvjL9Pt/exec';
@@ -120,8 +120,24 @@ function $(id) { return document.getElementById(id); }
 function fmt(n) { return Number(n).toLocaleString('en-US'); }
 function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
-try { $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
-
+/* player dropdown: names only, no passwords */
+(async function () {
+  try {
+    var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'list_players' }) });
+    var d = await res.json();
+    if (!d.ok) throw new Error(d.error);
+    var sel = $('pid'), last = '';
+    try { last = localStorage.getItem('cm_player') || ''; } catch (e) {}
+    sel.innerHTML = '';
+    d.players.forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.player_id;
+      o.textContent = p.name + (p.force_name && p.force_name !== p.name ? ' - ' + p.force_name : '');
+      if (p.player_id === last) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch (e) { $('loginOut').textContent = 'Could not load the player list: ' + e.message; }
+})();
+ 
 async function api(body) {
   if (API_URL.indexOf('PASTE_') === 0) throw new Error('The page owner has not set API_URL in ForceBuilder.html yet.');
   body.auth = { player_id: $('pid').value.trim(), passphrase: $('pass').value };
@@ -130,7 +146,7 @@ async function api(body) {
   if (!data.ok) throw new Error(data.error || 'Unknown error');
   return data;
 }
-
+ 
 function parseCSV(text) {
   var rows = [], row = [], f = '', q = false, i, c;
   for (i = 0; i < text.length; i++) {
@@ -155,7 +171,7 @@ async function loadCatalog(kind) {
   cat[kind] = parseCSV(await r.text());
   return cat[kind];
 }
-
+ 
 /* same rule as the server uses, for display only (the server decides the real value) */
 function baseAvail(kind, u) {
   var wc = u.weight_class, t = u.unit_type || '', ton = num(u.tonnage);
@@ -165,7 +181,7 @@ function baseAvail(kind, u) {
   var v = rules.base_availability[kind][wc];
   return v === undefined ? '?' : v;
 }
-
+ 
 /* ---------- login ---------- */
 $('login').onclick = async function () {
   $('loginOut').textContent = 'Logging in...';
@@ -195,7 +211,7 @@ async function refresh() {
   }
   render();
 }
-
+ 
 /* ---------- render ---------- */
 function render() {
   var b = state.build, started = !!b.force_code, open = b.build_status === 'Open';
@@ -222,7 +238,7 @@ function render() {
   $('lockInfo').textContent = 'Opening balance if locked now: ' + fmt(b.opening_balance_if_locked) + ' (' + fmt(b.remaining) + ' C-Bills left over, before any background effects). MRBC rating ' + state.reputation.mrbc + '.';
   if (started && !open) $('lockOut').textContent = 'Your force is locked. Ask the GM if you need it reopened.';
 }
-
+ 
 $('start').onclick = async function () {
   $('fundsOut').textContent = 'Rolling...';
   try {
@@ -236,8 +252,8 @@ $('changeAl').onclick = async function () {
     $('fundsOut').textContent = 'Allegiance changed. Starting funds are now ' + fmt(r.funds) + ' C-Bills.'; await refresh();
   } catch (e) { $('fundsOut').textContent = 'Failed: ' + e.message; }
 };
-
-
+ 
+ 
 /* ---------- special pilot abilities ---------- */
 function refreshSpas() {
   if (!rules) return;
@@ -253,7 +269,7 @@ function refreshSpas() {
                                    : 'This experience level cannot have special abilities.';
 }
 $('skill').onchange = refreshSpas;
-
+ 
 /* ---------- search and select ---------- */
 $('search').onclick = async function () {
   $('searchInfo').textContent = 'Searching...';
@@ -281,7 +297,7 @@ function selectUnit(kind, u) {
   $('selInfo').textContent = u.name + ' (' + u.tonnage + ' t, ' + u.weight_class + ') - cost ' + fmt(u.cost_cbills) + ' C-Bills, base availability ' + baseAvail(kind, u);
   $('roll').disabled = false; $('offerBox').innerHTML = ''; currentOffer = null; refreshSpas();
 }
-
+ 
 /* ---------- roll, buy, decline ---------- */
 $('roll').onclick = async function () {
   if (!selected) return;
@@ -343,7 +359,7 @@ function renderPending(open) {
     r.insertCell().appendChild(b);
   });
 }
-
+ 
 /* ---------- TO&E ---------- */
 function renderTOE() {
   var b = state.build, units = state.units, pilots = {}, size = rules.lance_size;
@@ -356,7 +372,8 @@ function renderTOE() {
   forms.forEach(function (f) {
     var list = byForm[f].sort(function (a, c) { return num(a.slot) - num(c.slot); });
     h += '<h3>' + esc(f) + '</h3><table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Tons</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Abilities</th><th>Price paid</th></tr>';
-    for (var s = 1; s <= size; s++) {
+    var top = Math.max(size, list.reduce(function (m, x) { return Math.max(m, num(x.slot)); }, 0));   // groups can be bigger than a lance
+    for (var s = 1; s <= top; s++) {
       var u = list.filter(function (x) { return num(x.slot) === s; })[0];
       if (!u) { h += '<tr><td>' + s + '</td><td colspan="7">(empty)</td></tr>'; continue; }
       var p = pilots[u.pilot_id] || {};
@@ -368,7 +385,7 @@ function renderTOE() {
   if (units.length) h += '<p>' + units.length + ' units, total battle value ' + fmt(units.reduce(function (s, u) { return s + num(u.battle_value); }, 0)) + ' (before pilot skill).</p>';
   $('toe').innerHTML = h;
 }
-
+ 
 /* ---------- spacecraft ---------- */
 function berthsOf(c) { return num(c.bay_personnel) + num(c.passenger_capacity) + num(c.converted_cargo_tons) * state.berths_per_ton; }
 function renderShips(open) {
@@ -404,8 +421,8 @@ function renderShips(open) {
 $('ships').onclick = async function () {
   try { await api({ action: 'build_take_ships' }); await refresh(); } catch (e) { $('transport').textContent = 'Failed: ' + e.message; }
 };
-
-
+ 
+ 
 /* ---------- step 5 ---------- */
 async function supportCall(body, outId) {
   try { var r = await api(body); if (r.message) $('supportOut').textContent = r.message; else $('supportOut').textContent = ''; await refresh(); }
@@ -414,7 +431,7 @@ async function supportCall(body, outId) {
 function renderSupport(open) {
   var sp = state.support; if (!sp) return;
   var pilotsById = {}; state.pilots.forEach(function (p) { pilotsById[p.pilot_id] = p; });
-
+ 
   var t = $('teams');
   t.innerHTML = '<tr><th>Unit</th><th>Team quality</th><th>Veteran roll</th><th>Elite roll</th><th>Monthly pay</th><th></th></tr>';
   sp.teams.forEach(function (tm) {
@@ -430,7 +447,7 @@ function renderSupport(open) {
     b.onclick = function () { supportCall({ action: 'build_tech_quality', staff_id: tm.staff_id, quality: sel.value }); };
     r.insertCell().appendChild(b);
   });
-
+ 
   // officers per lance
   var lances = {};
   state.units.forEach(function (u) { (lances[u.formation_id] = lances[u.formation_id] || []).push(u); });
@@ -458,15 +475,15 @@ function renderSupport(open) {
   $('cmdInfo').textContent = !c.pilot_id ? 'No Force Commander chosen yet. If you do nothing, your first lance leader is chosen when you lock.' :
     c.name + ' (' + c.quality + ', ' + (c.bonus >= 0 ? '+' : '') + c.bonus + ' bonus). ' +
     (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + ' (dice ' + c.dice.join(', ') + ').' : 'Skills not rolled yet.');
-
+ 
   var a = sp.admin;
   $('adminInfo').textContent = a.non_admin + ' non-administrators (' + a.breakdown.combat_personnel + ' pilots and crew, ' + a.breakdown.tech_personnel + ' technical staff, ' +
     a.breakdown.ship_crew + ' ship crew) need ' + a.base + ' administrators' + (sp.government ? ', halved for a government force to ' + a.count : '') + '. Monthly pay ' + fmt(a.monthly) + '.';
-
+ 
   var bd = sp.berths;
   $('berthInfo').innerHTML = esc('Your pilots, technical staff and administrators need ' + bd.needed + ' berths. Your ships have ' + bd.available + '. ') +
     (bd.short > 0 ? '<b>' + esc('You are ' + bd.short + ' berths short. Converting about ' + bd.tons_to_convert + ' tons of cargo bay would cover it. Use the conversion box next to a ship in Step 4.') + '</b>' : esc('That is enough.'));
-
+ 
   var p = $('payroll');
   p.innerHTML = '<tr><th>Group</th><th>Role</th><th>Name</th><th>Details</th><th>Count</th><th>Monthly pay</th></tr>';
   sp.lines.forEach(function (l) {
@@ -477,9 +494,9 @@ function renderSupport(open) {
 }
 $('cmdSet').onclick = function () { supportCall({ action: 'build_set_commander', pilot_id: $('cmdSel').value }); };
 $('cmdRoll').onclick = function () { supportCall({ action: 'build_roll_commander' }); };
-
-
-
+ 
+ 
+ 
 /* ---------- step 6: special command abilities ---------- */
 function scaDef(name) { return rules.scas.filter(function (d) { return d.name === name; })[0]; }
 function renderSca(open) {
@@ -487,7 +504,7 @@ function renderSca(open) {
   $('scaInfo').textContent = 'Force experience: ' + sca.experience + ' (average skill ' + sca.average_skill + '). Different SCAs allowed: ' + sca.unique_allowed +
     ' (in use: ' + (sca.unique_used.length ? sca.unique_used.join(', ') : 'none') + '). Key officers allowed: ' + sca.key_officers_allowed + ', including the Force Commander.' +
     (sca.unique_allowed === 0 ? ' A force this green cannot use special command abilities.' : '');
-
+ 
   // key officers
   var ko = $('keyOfficers'); ko.innerHTML = '';
   var cands = sca.leaders.filter(function (l) { return l.rank !== 'O3'; });
@@ -507,7 +524,7 @@ function renderSca(open) {
     };
     ko.appendChild(kb);
   }
-
+ 
   // abilities per key officer
   var box = $('scaBox'); box.innerHTML = '';
   if (!sca.officers.length) box.textContent = 'No key officers yet.';
@@ -555,7 +572,7 @@ function renderSca(open) {
     div.appendChild(sb); box.appendChild(div);
   });
 }
-
+ 
 /* ---------- step 7 ---------- */
 function renderBackground(open) {
   var bgs = state.backgrounds || [], rep = state.reputation, fx = state.funds_effects;
@@ -589,7 +606,7 @@ $('bgRoll').onclick = async function () {
   try { var r = await api({ action: 'build_roll_background' }); $('bgOut').textContent = 'Rolled ' + r.backgrounds.length + ' background' + (r.backgrounds.length === 1 ? '' : 's') + '.'; await refresh(); }
   catch (e) { $('bgOut').textContent = 'Failed: ' + e.message; }
 };
-
+ 
 /* ---------- lock ---------- */
 $('lock').onclick = async function () {
   if (!confirm('Lock your force? You will not be able to buy or change anything afterwards unless the GM reopens it.')) return;
@@ -601,3 +618,4 @@ $('lock').onclick = async function () {
 </script>
 </body>
 </html>
+ 
