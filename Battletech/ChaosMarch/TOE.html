@@ -9,17 +9,30 @@
 <p><a href="index.html">Back to Chaos March</a> | <a href="ForceBuilder.html">Force creation</a></p>
 
 <h2>Log in</h2>
-<p>Player ID: <input id="pid" size="8">
+<p>Player: <select id="pid"></select>
 Passphrase: <input id="pass" type="password" size="20">
 <button id="login">Log in</button></p>
 <p id="loginOut"></p>
 
 <div id="main" hidden>
 <h2 id="title"></h2>
+<p id="msg"></p>
 <table border="1" cellpadding="3" id="summary"></table>
 
-<h2>Formations</h2>
-<div id="toe"></div>
+<h2>Command</h2>
+<p id="command"></p>
+<p id="scaLine"></p>
+<p id="cmdPick"></p>
+
+<h2>Groups and units</h2>
+<p>Move units between groups, give a group a formation type, and set who crews each unit. Groups can be any size (a Level II or a Clan Star is fine), but only a group of the standard lance size can take most formation bonuses.
+The page checks the requirements it can work out from the unit data. Anything it cannot check (damage at range, equipment) is marked <b>GM REVIEW</b>. Nothing here blocks you: the GM has the final say.
+Formation bonuses do not stack with SPAs or SCAs. Changing formation or organising a new one costs Support Points (5 per surviving unit to change, 10 per unit to organise a new one), which the GM handles for now.</p>
+<div id="lances"></div>
+
+<h2>Reserve pilots</h2>
+<p>Pilots without a unit. They stay on the payroll until discharged.</p>
+<div id="reserve"></div>
 
 <h2>Spacecraft</h2>
 <table border="1" cellpadding="3" id="ships"></table>
@@ -29,11 +42,8 @@ Passphrase: <input id="pass" type="password" size="20">
 <p id="repLine"></p>
 <table border="1" cellpadding="3" id="bgTable"></table>
 
-<h2>Command</h2>
-<p id="command"></p>
-<p id="scaLine"></p>
-
 <h2>Support staff and monthly payroll</h2>
+<p>Payroll follows your roster: it changes when you promote, reassign or discharge pilots.</p>
 <table border="1" cellpadding="3" id="teams"></table>
 <p id="admin"></p>
 <table border="1" cellpadding="3" id="payroll"></table>
@@ -47,7 +57,6 @@ function $(id) { return document.getElementById(id); }
 function fmt(n) { return Number(n).toLocaleString('en-US'); }
 function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
-try { $('pid').value = localStorage.getItem('cm_player') || ''; } catch (e) {}
 
 async function api(body) {
   body.auth = { player_id: $('pid').value.trim(), passphrase: $('pass').value };
@@ -57,98 +66,404 @@ async function api(body) {
   return data;
 }
 
+/* player dropdown: names only, no passwords */
+(async function () {
+  try {
+    var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'list_players' }) });
+    var d = await res.json();
+    if (!d.ok) throw new Error(d.error);
+    var sel = $('pid'), last = '';
+    try { last = localStorage.getItem('cm_player') || ''; } catch (e) {}
+    sel.innerHTML = '';
+    d.players.forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.player_id;
+      o.textContent = p.name + (p.force_name && p.force_name !== p.name ? ' - ' + p.force_name : '');
+      if (p.player_id === last) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch (e) { $('loginOut').textContent = 'Could not load the player list: ' + e.message; }
+})();
+
+function parseCSV(text) {
+  var rows = [], row = [], f = '', q = false, i, c;
+  for (i = 0; i < text.length; i++) {
+    c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  var head = rows.shift() || [], map = {};
+  rows.filter(function (r) { return r.length > 1; }).forEach(function (r) {
+    var o = {}; head.forEach(function (h, k) { o[h] = r[k] === undefined ? '' : r[k]; }); map[o.unit_id] = o;
+  });
+  return map;
+}
+
+var cat = {}, defs = null, rx = {}, state = null, rules = null;
+var FILES = { mech: 'mechs.csv', vehicle: 'vehicles.csv', aerospace: 'aerospace.csv' };
+var PILOT_TYPE = { mech: 'MechWarrior', vehicle: 'Vehicle crew', aerospace: 'Aerospace pilot' };
+async function loadAll() {
+  if (defs) return;
+  for (var k in FILES) {
+    var r = await fetch('Data/' + FILES[k], { cache: 'no-store' });
+    if (!r.ok) throw new Error('Could not load Data/' + FILES[k] + ' (' + r.status + ')');
+    cat[k] = parseCSV(await r.text());
+  }
+  var f = await fetch('Data/formations.json', { cache: 'no-store' });
+  if (!f.ok) throw new Error('Could not load Data/formations.json (' + f.status + ')');
+  var j = await f.json();
+  defs = j.formations;
+  for (var n in j.regexes) rx[n] = new RegExp(j.regexes[n], 'i');
+}
+
+/* Battle value multiplier by pilot skill: BV_SKILL[gunnery][piloting], gunnery and piloting 0 to 8.
+   Copied from the TechManual battle value table (p.315) as implemented in MegaMek. Change a number here if your rulebook differs. */
+var BV_SKILL = [
+  [2.42, 2.31, 2.21, 2.10, 1.93, 1.75, 1.68, 1.59, 1.50],
+  [2.21, 2.11, 2.02, 1.92, 1.76, 1.60, 1.54, 1.46, 1.38],
+  [1.93, 1.85, 1.76, 1.68, 1.54, 1.40, 1.35, 1.28, 1.21],
+  [1.66, 1.58, 1.51, 1.44, 1.32, 1.20, 1.16, 1.10, 1.04],
+  [1.38, 1.32, 1.26, 1.20, 1.10, 1.00, 0.95, 0.90, 0.85],
+  [1.31, 1.19, 1.13, 1.08, 0.99, 0.90, 0.86, 0.81, 0.77],
+  [1.24, 1.12, 1.07, 1.02, 0.94, 0.85, 0.81, 0.77, 0.72],
+  [1.17, 1.06, 1.01, 0.96, 0.88, 0.80, 0.76, 0.72, 0.68],
+  [1.10, 0.99, 0.95, 0.90, 0.83, 0.75, 0.71, 0.68, 0.64]];
+function skillMult(g, p) {
+  g = Math.max(0, Math.min(8, Math.round(num(g)))); p = Math.max(0, Math.min(8, Math.round(num(p))));
+  return BV_SKILL[g][p];
+}
+
+/* ---------- unit facts ---------- */
+function wclass(c) {
+  c = String(c || '').toLowerCase();
+  if (/super/.test(c)) return 'Assault';
+  if (/light/.test(c)) return 'Light';
+  if (/medium/.test(c)) return 'Medium';
+  if (/heavy/.test(c)) return 'Heavy';
+  if (/assault/.test(c)) return 'Assault';
+  return '';
+}
+function structureTotal(c) {
+  var t = 0, any = false;
+  for (var k in c) if (k.indexOf('structure_') === 0 && c[k] !== '') { t += num(c[k]); any = true; }
+  return any ? t : null;
+}
+function ammoTotal(c) {
+  if (c.ammo_tons !== undefined && c.ammo_tons !== '') return num(c.ammo_tons);
+  if (!c.ammo) return 0;
+  return c.ammo.split(' | ').reduce(function (s, a) { return s + num(a.split(':')[1]); }, 0);
+}
+function facts(u) {
+  var c = (cat[u.kind] || {})[String(u.ref_unit_id)] || {};
+  var known = c.walk_mp !== undefined && c.walk_mp !== '';
+  return { u: u, kind: u.kind, cls: wclass(c.weight_class), role: c.role || '', walk: known ? num(c.walk_mp) : null, jump: known ? num(c.jump_mp) : null,
+           armor: c.armor_total === undefined || c.armor_total === '' ? null : num(c.armor_total), structure: structureTotal(c),
+           ammoTons: ammoTotal(c), loadout: c.loadout || '', ammo: c.ammo || '', ammoNote: c.ammo_note || '' };
+}
+function has(f, what) {
+  if (what === 'jump') return f.jump === null ? null : f.jump > 0;
+  if (!f.loadout) return null;
+  if (what === 'ac_lrm_srm') return rx.ac.test(f.loadout) || rx.lrm_srm.test(f.loadout);
+  return rx[what].test(f.loadout);
+}
+
+/* ---------- formation requirement checks: each returns { s: 'ok'|'fail'|'review', t: text } ---------- */
+function need(n, pct, strict) { return strict ? Math.floor(n * pct / 100) + 1 : Math.ceil(n * pct / 100); }
+function list(a) { return a.join(' / '); }
+function countCheck(label, known, unknownCount, needed) {
+  var s = known >= needed ? 'ok' : (known + unknownCount >= needed ? 'review' : 'fail');
+  return { s: s, t: label + ' (need ' + needed + ', have ' + known + (unknownCount ? ', ' + unknownCount + ' unknown' : '') + ')' };
+}
+function whatName(w) {
+  return { ac: 'autocannon', lrm_srm: 'LRMs or SRMs', ac_lrm_srm: 'autocannon, LRMs or SRMs', indirect: 'indirect-fire weapons', artillery: 'artillery',
+           aa: 'anti-aircraft capable weapons', jump: 'jump jets' }[w] || w;
+}
+function runReq(r, fs, lanceHasCmd) {
+  var n = fs.length, c;
+  function cnt(fn) { var k = 0, unk = 0; fs.forEach(function (f) { var v = fn(f); if (v === null) unk++; else if (v) k++; }); return [k, unk]; }
+  switch (r.t) {
+    case 'pctClass': c = cnt(function (f) { return r.classes.indexOf(f.cls) >= 0; });
+      return countCheck((r.strict ? 'More than ' : 'At least ') + r.pct + '% ' + list(r.classes), c[0], 0, need(n, r.pct, r.strict));
+    case 'countClass': c = cnt(function (f) { return r.classes.indexOf(f.cls) >= 0; });
+      return countCheck('At least ' + r.min + ' ' + list(r.classes), c[0], 0, r.min);
+    case 'noClass': c = cnt(function (f) { return r.classes.indexOf(f.cls) >= 0; });
+      return { s: c[0] ? 'fail' : 'ok', t: 'No ' + list(r.classes) + ' units' };
+    case 'onlyClass': c = cnt(function (f) { return r.classes.indexOf(f.cls) >= 0; });
+      return { s: c[0] === n ? 'ok' : 'fail', t: 'Only ' + list(r.classes) + ' units' };
+    case 'maxClass': c = cnt(function (f) { return r.classes.indexOf(f.cls) >= 0; });
+      return { s: c[0] <= r.max ? 'ok' : 'fail', t: 'No more than ' + r.max + ' ' + list(r.classes) };
+    case 'sameClass': return { s: fs.every(function (f) { return f.cls === fs[0].cls; }) ? 'ok' : 'fail', t: 'All units the same weight class' };
+    case 'sameModel': return { s: fs.every(function (f) { return f.u.ref_unit_id === fs[0].u.ref_unit_id; }) ? 'ok' : 'fail', t: 'All units the same design' };
+    case 'pctRole': c = cnt(function (f) { return r.roles.indexOf(f.role) >= 0; });
+      return countCheck((r.strict ? 'More than ' : 'At least ') + r.pct + '% with role ' + list(r.roles), c[0], 0, need(n, r.pct, r.strict));
+    case 'countRole': c = cnt(function (f) { return r.roles.indexOf(f.role) >= 0; });
+      return countCheck('At least ' + r.min + ' with role ' + list(r.roles), c[0], 0, r.min);
+    case 'allRole': c = cnt(function (f) { return r.roles.indexOf(f.role) >= 0; });
+      return { s: c[0] === n ? 'ok' : 'fail', t: 'All units have role ' + list(r.roles) };
+    case 'rolesOnly': c = cnt(function (f) { return r.roles.indexOf(f.role) >= 0; });
+      return { s: c[0] === n ? 'ok' : 'fail', t: 'Every unit has role ' + list(r.roles) };
+    case 'roleOr':
+      var a = cnt(function (f) { return r.a.roles.indexOf(f.role) >= 0; })[0], b = cnt(function (f) { return r.b.roles.indexOf(f.role) >= 0; })[0];
+      return { s: (a >= r.a.min || b >= r.b.min) ? 'ok' : 'fail', t: 'Either ' + r.a.min + ' ' + list(r.a.roles) + ' or ' + r.b.min + ' ' + list(r.b.roles) + ' (have ' + a + ' and ' + b + ')' };
+    case 'minWalk': c = cnt(function (f) { return f.walk === null ? null : f.walk >= r.value; });
+      return countCheck('Walk speed ' + r.value + '+ hexes' + (r.pct ? ' for ' + r.pct + '% of units' : ' for every unit'), c[0], c[1], r.pct ? need(n, r.pct) : n);
+    case 'maxWalk': c = cnt(function (f) { return f.walk === null ? null : f.walk <= r.value; });
+      return countCheck('Walk speed ' + r.value + ' hexes or less for ' + r.pct + '% of units', c[0], c[1], need(n, r.pct));
+    case 'countWalk': c = cnt(function (f) { return f.walk === null ? null : f.walk >= r.value; });
+      return countCheck('At least ' + r.min + ' with walk speed ' + r.value + '+ hexes', c[0], c[1], r.min);
+    case 'walkOrJump': c = cnt(function (f) { return f.walk === null ? null : (f.walk >= r.walk || f.jump >= r.jump); });
+      return countCheck('Every unit walks ' + r.walk + '+ hexes or jumps ' + r.jump + '+', c[0], c[1], n);
+    case 'minArmor': c = cnt(function (f) { return f.armor === null ? null : f.armor >= r.value; });
+      return countCheck('Every unit has ' + r.value + '+ armor points', c[0], c[1], n);
+    case 'pctHas': c = cnt(function (f) { return has(f, r.what); });
+      return countCheck('At least ' + r.pct + '% carry ' + whatName(r.what), c[0], c[1], need(n, r.pct));
+    case 'countHas': c = cnt(function (f) { return has(f, r.what); });
+      return countCheck('At least ' + r.min + ' carry ' + whatName(r.what), c[0], c[1], r.min);
+    case 'size': return { s: (n >= r.min && n <= r.max) ? 'ok' : 'fail', t: 'Between ' + r.min + ' and ' + r.max + ' units (have ' + n + ')' };
+    case 'hasCommander': return { s: lanceHasCmd ? 'ok' : 'fail', t: 'The Force Commander is in this group' };
+    case 'manual': return { s: 'review', t: r.text };
+  }
+  return { s: 'review', t: 'Unknown requirement' };
+}
+function evaluate(def, fs, lanceHasCmd, allegiance) {
+  var res = [];
+  if (!fs.length) return { status: 'fail', checks: [{ s: 'fail', t: 'The group has no units' }] };
+  if (def.exclusive) res.push({ s: def.exclusive.indexOf(allegiance) >= 0 ? 'ok' : 'fail', t: 'Only available to ' + def.exclusive.join(' / ') });
+  var kindOk = fs.every(function (f) { return def.kinds.indexOf(f.kind) >= 0; });
+  res.push({ s: kindOk ? 'ok' : 'fail', t: 'Unit types allowed: ' + def.kinds.map(function (k) { return { mech: 'BattleMechs', vehicle: 'vehicles', aerospace: 'aerospace fighters' }[k]; }).join(', ') });
+  if (!def.any_size) res.push({ s: fs.length === rules.lance_size ? 'ok' : 'fail', t: 'A standard lance of ' + rules.lance_size + ' units (this group has ' + fs.length + ')' });
+  var ideal = def.ideal_role && fs.every(function (f) { return f.role === def.ideal_role; });
+  if (ideal) {
+    res.push({ s: 'ok', t: 'Every unit has the ideal role (' + def.ideal_role + '), so the other requirements are waived' });
+    return { status: res.some(function (x) { return x.s === 'fail'; }) ? 'fail' : 'ok', checks: res };
+  }
+  def.reqs.forEach(function (r) { res.push(runReq(r, fs, lanceHasCmd)); });
+  var status = res.some(function (x) { return x.s === 'fail'; }) ? 'fail' : (res.some(function (x) { return x.s === 'review'; }) ? 'review' : 'ok');
+  return { status: status, checks: res };
+}
+var LABEL = { ok: 'MEETS', fail: 'NOT MET', review: 'GM REVIEW' };
+
+/* ---------- page ---------- */
 $('login').onclick = async function () {
   $('loginOut').textContent = 'Logging in...';
   try {
-    var rules = (await api({ action: 'build_rules' })).rules;
-    var s = await api({ action: 'build_state' });
+    await loadAll();
+    rules = (await api({ action: 'build_rules' })).rules;
+    state = await api({ action: 'build_state' });
     try { localStorage.setItem('cm_player', $('pid').value.trim()); } catch (e) {}
     $('loginOut').textContent = '';
     $('main').hidden = false;
-    render(s, rules); renderSupportInfo(s);
+    render();
   } catch (e) { $('loginOut').textContent = 'Failed: ' + e.message; $('main').hidden = true; }
 };
 
-function render(s, rules) {
-  var b = s.build, size = rules.lance_size;
-  $('title').textContent = b.force_name + (b.force_code ? ' (' + b.force_code + ')' : '');
-  var pilots = {}; s.pilots.forEach(function (p) { pilots[p.pilot_id] = p; });
-  var tons = 0, bv = 0;
-  s.units.forEach(function (u) { tons += num(u.tonnage); bv += num(u.battle_value); });
+async function act(body, ok) {
+  $('msg').textContent = 'Saving...';
+  try {
+    var r = await api(body);
+    state = await api({ action: 'build_state' });
+    render();
+    $('msg').textContent = (ok || 'Saved.') + (r && r.warning ? ' Note: ' + r.warning : '');
+  } catch (e) { $('msg').textContent = 'Failed: ' + e.message; }
+}
 
+function lanceNo(id) { var m = /-L(\d+)$/.exec(id); return m ? parseInt(m[1], 10) : 0; }
+function options(list, value, blank) {
+  var h = blank !== undefined ? '<option value="">' + esc(blank) + '</option>' : '';
+  list.forEach(function (o) { h += '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(value) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; });
+  return h;
+}
+var RANKS = [['', 'none'], ['O1', 'O1 officer'], ['O2', 'O2 key officer']];
+
+function render() {
+  var s = state, b = s.build, box = $('lances');
+  $('title').textContent = b.force_name + (b.force_code ? ' (' + b.force_code + ')' : '');
+  box.innerHTML = ''; $('reserve').innerHTML = '';
   var t = $('summary'); t.innerHTML = '';
   function row(k, v) { var r = t.insertRow(); r.insertCell().innerHTML = '<b>' + k + '</b>'; r.insertCell().innerHTML = v; }
-  if (!b.force_code) { row('Status', 'You have not started force creation yet. Use the Force creation page.'); $('toe').innerHTML = ''; $('ships').innerHTML = ''; $('transport').textContent = ''; return; }
+  if (!b.force_code) { row('Status', 'You have not started force creation yet. Use the Force creation page.'); return; }
+
+  var open = b.build_status === 'Open';
+  var active = s.pilots.filter(function (p) { return p.status !== 'Discharged'; });
+  var pilots = {}; active.forEach(function (p) { pilots[p.pilot_id] = p; });
+  var unitsById = {}; s.units.forEach(function (u) { unitsById[u.unit_id] = u; });
+  var tons = 0, bv = 0, adj = 0;
+  s.units.forEach(function (u) {
+    tons += num(u.tonnage); bv += num(u.battle_value);
+    var p = pilots[u.pilot_id]; adj += p ? Math.round(num(u.battle_value) * skillMult(p.gunnery, p.piloting)) : num(u.battle_value);
+  });
+  var reserve = active.filter(function (p) { return !p.unit_id; });
   row('Allegiance', esc(b.allegiance));
-  row('Force creation', esc(b.build_status));
+  row('Force creation', esc(b.build_status) + (open ? ' (purchases and rolls still open)' : ' (purchases and rolls are locked; everything on this page can still change)'));
   row('Units', s.units.length);
   row('Total tonnage', fmt(tons) + ' t');
-  row('Total battle value', fmt(bv) + ' (before pilot skill)');
-  row('Pilots and crew', s.pilots.length);
+  row('Battle value', fmt(bv) + ' base, ' + fmt(adj) + ' adjusted for pilot skill');
+  row('Pilots and crew', active.length + ' (' + reserve.length + ' in reserve)');
 
-  var byForm = {};
-  s.units.forEach(function (u) { (byForm[u.formation_id] = byForm[u.formation_id] || []).push(u); });
-  var names = {}; s.formations.forEach(function (f) { names[f.formation_id] = f; });
-  var forms = Object.keys(byForm).sort(function (a, c) { return a.localeCompare(c, undefined, { numeric: true }); });
-  var h = '';
-  if (!forms.length) h = '<p>No units yet.</p>';
-  forms.forEach(function (f) {
-    var list = byForm[f].sort(function (a, c) { return num(a.slot) - num(c.slot); });
-    var parent = names[f] && names[f].parent_formation_id ? names[names[f].parent_formation_id] : null;
-    var label = (parent ? parent.name + ', ' : '') + (names[f] ? names[f].name : f);
-    var ft = 0, fbv = 0; list.forEach(function (u) { ft += num(u.tonnage); fbv += num(u.battle_value); });
-    h += '<h3>' + esc(label) + ' <small>(' + esc(f) + ')</small></h3>';
-    h += '<table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Type</th><th>Tons</th><th>BV</th><th>Status</th><th>Pilot</th><th>Experience</th><th>Gunnery/Piloting</th><th>Abilities</th></tr>';
-    for (var i = 1; i <= size; i++) {
-      var u = list.filter(function (x) { return num(x.slot) === i; })[0];
-      if (!u) { h += '<tr><td>' + i + '</td><td colspan="9">(empty)</td></tr>'; continue; }
-      var p = pilots[u.pilot_id] || {};
-      h += '<tr><td>' + i + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.kind) + '</td><td>' + esc(u.tonnage) + '</td><td>' + fmt(u.battle_value) +
-           '</td><td>' + esc(u.status) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.quality) + '</td><td>' + esc(p.gunnery) + '/' + esc(p.piloting) + '</td><td>' + esc(p.special_abilities) + '</td></tr>';
+  /* command */
+  var sp = s.support, c = sp ? sp.commander : null, sc = s.sca;
+  $('command').textContent = c && c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
+  var lines = [];
+  if (sc) sc.officers.forEach(function (o) { if (o.scas.length) lines.push(o.name + ': ' + o.scas.map(function (a) { return a.name + (a.choice ? ' (' + a.choice + ')' : ''); }).join(', ')); });
+  $('scaLine').textContent = (lines.length ? 'Special command abilities - ' + lines.join('; ') : 'No special command abilities.') +
+    (sc ? ' Key officers: ' + sc.key_officers_used + ' of ' + sc.key_officers_allowed + ' (including the Force Commander).' : '');
+  $('cmdPick').innerHTML = 'New Force Commander: <select id="newCmd">' + options(active.map(function (p) { return [p.pilot_id, p.name + ' (' + p.quality + ')']; }), c ? c.pilot_id : '') + '</select> <button data-act="commander">Set Force Commander</button>';
+
+  /* groups */
+  var lances = s.formations.filter(function (f) { return f.type === 'Lance'; }).sort(function (x, y) { return lanceNo(x.formation_id) - lanceNo(y.formation_id); });
+  if (!lances.length) box.textContent = 'You have no units yet. Buy some in Force creation first.';
+  var groupList = []; for (var g = 1; g <= rules.max_lances; g++) groupList.push([g, 'Group ' + g]);
+  lances.forEach(function (f) {
+    var fs = s.units.filter(function (u) { return u.formation_id === f.formation_id; }).sort(function (x, y) { return num(x.slot) - num(y.slot); }).map(facts);
+    var cmdHere = fs.some(function (x) { var p = pilots[x.u.pilot_id]; return p && p.rank === 'O3'; });
+    var div = document.createElement('div'), id = f.formation_id;
+    var gbv = 0; fs.forEach(function (x) { var p = pilots[x.u.pilot_id]; gbv += p ? Math.round(num(x.u.battle_value) * skillMult(p.gunnery, p.piloting)) : num(x.u.battle_value); });
+    var h = '<hr><h3>Group ' + lanceNo(id) + ': ' + esc(f.name) + ' (' + esc(id) + ') - ' + fs.length + ' unit' + (fs.length === 1 ? '' : 's') +
+            (fs.length !== rules.lance_size ? ' <small>(not a standard lance of ' + rules.lance_size + ')</small>' : '') + ', adjusted BV ' + fmt(gbv) + '</h3>';
+    h += '<p>Name: <input id="nm_' + id + '" size="24" maxlength="40" value="' + esc(f.name) + '"> <button data-act="name" data-f="' + id + '">Save name</button></p>';
+    var cur = f.formation_type || '', evals = {};
+    h += '<p>Formation: <select id="ft_' + id + '"><option value="">(none)</option>';
+    defs.forEach(function (d) {
+      evals[d.name] = evaluate(d, fs, cmdHere, b.allegiance);
+      var tag = fs.length ? ' [' + LABEL[evals[d.name].status] + ']' : '';
+      if (d.exclusive && d.exclusive.indexOf(b.allegiance) < 0) tag = ' [' + d.exclusive.join(' / ') + ' only]';
+      h += '<option value="' + esc(d.name) + '"' + (d.name === cur ? ' selected' : '') + '>' + esc(d.name) + tag + '</option>';
+    });
+    h += '</select> <span id="chwrap_' + id + '"></span> <button data-act="formation" data-f="' + id + '">Save formation</button></p><div id="info_' + id + '"></div>';
+
+    h += '<table border="1" cellpadding="3"><tr><th>Slot</th><th>Unit</th><th>Type</th><th>Tons</th><th>Class</th><th>Role</th><th>Walk/Jump</th><th>BV base</th><th>BV adjusted</th>' +
+         '<th>Pilot</th><th>Skill (G/P)</th><th>Rank</th><th>Abilities</th><th>Armor (taken / max)</th><th>Structure (taken / max)</th><th>Ammo tons (used / total)</th><th>Equipment</th><th>Move to</th></tr>';
+    fs.forEach(function (x) {
+      var u = x.u, p = pilots[u.pilot_id] || null, uid = u.unit_id;
+      var okPilots = active.filter(function (q) { return q.type === PILOT_TYPE[u.kind]; });
+      var pilotSel = '<select id="pl_' + uid + '" data-act="pilot" data-u="' + uid + '">' + options(okPilots.map(function (q) {
+        return [q.pilot_id, q.name + (q.unit_id && q.unit_id !== uid ? ' (in ' + (unitsById[q.unit_id] ? unitsById[q.unit_id].name : q.unit_id) + ')' : (!q.unit_id ? ' (reserve)' : ''))]; }), u.pilot_id, '(unmanned)') + '</select>';
+      var rankCell = !p ? '' : (p.rank === 'O3' ? 'O3 Force Commander' : '<select data-act="rank" data-p="' + p.pilot_id + '">' + options(RANKS, p.rank || '') + '</select>');
+      var m = p ? skillMult(p.gunnery, p.piloting) : 1, adjBv = Math.round(num(u.battle_value) * m);
+      h += '<tr><td>' + esc(u.slot) + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.kind) + '</td><td>' + esc(u.tonnage) + '</td><td>' + esc(x.cls) + '</td><td>' + esc(x.role) +
+           '</td><td>' + (x.walk === null ? '?' : x.walk + (x.jump ? '/' + x.jump : '')) + '</td><td>' + fmt(u.battle_value) + '</td><td>' + (p ? fmt(adjBv) + ' (x' + m + ')' : 'unmanned') +
+           '</td><td>' + pilotSel + (p ? ' <button data-act="discharge" data-p="' + p.pilot_id + '">Discharge</button>' : '') + '</td><td>' + (p ? esc(p.quality) + ' (' + esc(p.gunnery) + '/' + esc(p.piloting) + ')' : '') +
+           '</td><td>' + rankCell + '</td><td>' + esc(p ? p.special_abilities : '') + '</td>' +
+           '<td><input id="ad_' + uid + '" size="4" value="' + num(u.armor_damage) + '"> / ' + (x.armor === null ? '?' : x.armor) + '</td>' +
+           '<td><input id="sd_' + uid + '" size="4" value="' + num(u.structure_damage) + '"> / ' + (x.structure === null ? '?' : x.structure) + '</td>' +
+           '<td><input id="am_' + uid + '" size="4" value="' + num(u.ammo_tons_used) + '"> / ' + (x.ammo ? x.ammoTons : (x.ammoTons ? x.ammoTons : 'none')) + ' <button data-act="damage" data-u="' + uid + '">Save</button></td>' +
+           '<td>' + equip(x) + '</td>' +
+           '<td><select id="mv_' + uid + '">' + options(groupList, lanceNo(id)) + '</select> <button data-act="move" data-u="' + uid + '">Move</button></td></tr>';
+    });
+    h += '</table>';
+    div.innerHTML = h; box.appendChild(div);
+    var sel = div.querySelector('#ft_' + id);
+    function showInfo() {
+      var d = defs.filter(function (z) { return z.name === sel.value; })[0], info = div.querySelector('#info_' + id), wrap = div.querySelector('#chwrap_' + id);
+      wrap.innerHTML = '';
+      if (!d) { info.innerHTML = '<p>No formation bonus.</p>'; return; }
+      if (d.choice) {
+        var cs = '<select id="ch_' + id + '"><option value="">(choose)</option>';
+        d.choice.forEach(function (z) { cs += '<option value="' + esc(z) + '"' + (z === f.formation_choice && d.name === cur ? ' selected' : '') + '>' + esc(z) + '</option>'; });
+        wrap.innerHTML = 'Choice: ' + cs + '</select>';
+      }
+      var ev = evals[d.name], tx = '<p><b>' + esc(d.name) + '</b>' + (fs.length ? ': ' + LABEL[ev.status] : '') + '</p><ul>';
+      ev.checks.forEach(function (z) { tx += '<li>' + LABEL[z.s] + ': ' + esc(z.t) + '</li>'; });
+      tx += '</ul><p>Bonus: ' + esc(d.bonus) + '</p>';
+      if (d.ideal_role) tx += '<p>Ideal role: ' + esc(d.ideal_role) + '</p>';
+      if (d.note) tx += '<p>' + esc(d.note) + '</p>';
+      info.innerHTML = tx;
     }
-    h += '<tr><td colspan="3"><b>Formation total</b></td><td>' + fmt(ft) + '</td><td>' + fmt(fbv) + '</td><td colspan="4"></td></tr></table>';
+    sel.onchange = showInfo; showInfo();
   });
-  $('toe').innerHTML = h;
 
+  /* reserve pilots */
+  if (!reserve.length) $('reserve').textContent = 'No pilots in reserve.';
+  else {
+    var rh = '<table border="1" cellpadding="3"><tr><th>Pilot</th><th>Type</th><th>Skill (G/P)</th><th>Rank</th><th>Abilities</th><th>Put in unit</th><th></th></tr>';
+    reserve.forEach(function (p) {
+      var okUnits = s.units.filter(function (u) { return PILOT_TYPE[u.kind] === p.type; });
+      rh += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.type) + '</td><td>' + esc(p.quality) + ' (' + esc(p.gunnery) + '/' + esc(p.piloting) + ')</td><td>' +
+            (p.rank === 'O3' ? 'O3 Force Commander' : '<select data-act="rank" data-p="' + p.pilot_id + '">' + options(RANKS, p.rank || '') + '</select>') + '</td><td>' + esc(p.special_abilities) + '</td><td>' +
+            '<select id="rs_' + p.pilot_id + '">' + options(okUnits.map(function (u) { var q = pilots[u.pilot_id]; return [u.unit_id, u.name + (q ? ' (now ' + q.name + ')' : ' (unmanned)')]; }), '', '(choose a unit)') + '</select> ' +
+            '<button data-act="assign" data-p="' + p.pilot_id + '">Assign</button></td><td><button data-act="discharge" data-p="' + p.pilot_id + '">Discharge</button></td></tr>';
+    });
+    $('reserve').innerHTML = rh + '</table>';
+  }
+
+  /* spacecraft */
   var st = $('ships'); st.innerHTML = '';
   var mb = 0, fb = 0, berths = 0;
   if (s.containers.length) {
     st.innerHTML = '<tr><th>Ship</th><th>Type</th><th>Collars</th><th>Mech bays</th><th>Fighter bays</th><th>Small craft bays</th><th>Cargo tons</th><th>Crew</th><th>Berths</th></tr>';
-    s.containers.forEach(function (c) {
-      var bt = num(c.bay_personnel) + num(c.passenger_capacity) + num(c.converted_cargo_tons) * s.berths_per_ton;
-      mb += num(c.mech_bays); fb += num(c.fighter_bays); berths += bt;
+    s.containers.forEach(function (c2) {
+      var bt = num(c2.bay_personnel) + num(c2.passenger_capacity) + num(c2.converted_cargo_tons) * s.berths_per_ton;
+      mb += num(c2.mech_bays); fb += num(c2.fighter_bays); berths += bt;
       var r = st.insertRow();
-      [c.name, c.type, c.docking_collars, c.mech_bays, c.fighter_bays, c.small_craft_bays,
-       (num(c.cargo_tons) - num(c.converted_cargo_tons)) + ' (' + num(c.converted_cargo_tons) + ' converted)', c.crew, fmt(bt)]
+      [c2.name, c2.type, c2.docking_collars, c2.mech_bays, c2.fighter_bays, c2.small_craft_bays,
+       (num(c2.cargo_tons) - num(c2.converted_cargo_tons)) + ' (' + num(c2.converted_cargo_tons) + ' converted)', c2.crew, fmt(bt)]
         .forEach(function (v) { r.insertCell().textContent = v; });
     });
   }
   var mechs = s.units.filter(function (u) { return u.kind === 'mech'; }).length, fighters = s.units.filter(function (u) { return u.kind === 'aerospace'; }).length;
   $('transport').innerHTML = esc("'Mechs: " + mechs + " of " + mb + " bays" + (mechs > mb ? ' - NOT ENOUGH BAYS' : '') +
     '. Fighters: ' + fighters + ' of ' + fb + ' bays' + (fighters > fb ? ' - NOT ENOUGH BAYS' : '') + '. Berths: ' + fmt(berths) + '.');
-}
 
-function renderSupportInfo(s) {
-  var sp = s.support; if (!sp) return;
+  /* background, support, payroll */
   var rp = s.reputation;
   $('repLine').textContent = rp ? 'Reputation ' + rp.total + ', MRBC rating ' + rp.mrbc + '.' : '';
-  var bt = $('bgTable'); bt.innerHTML = '';
-  if ((s.backgrounds || []).length) bt.innerHTML = '<tr><th>Background</th><th>Effect</th><th>Choice</th></tr>';
-  (s.backgrounds || []).forEach(function (g) { var r = bt.insertRow(); [g.title, g.text, g.choice || ''].forEach(function (v) { r.insertCell().textContent = v; }); });
-  var sc = s.sca, lines = [];
-  if (sc) sc.officers.forEach(function (o) { if (o.scas.length) lines.push(o.name + ': ' + o.scas.map(function (a) { return a.name + (a.choice ? ' (' + a.choice + ')' : ''); }).join(', ')); });
-  $('scaLine').textContent = lines.length ? 'Special command abilities - ' + lines.join('; ') : 'No special command abilities.';
-  var c = sp.commander;
-  $('command').textContent = c.pilot_id ? 'Force Commander: ' + c.name + ' (' + c.quality + '). ' + (c.rolled ? 'Leadership ' + c.leadership + ', Tactics ' + c.tactics + ', Negotiation ' + c.negotiation + ', Strategy ' + c.strategy + '.' : 'Skills not rolled yet.') : 'No Force Commander yet.';
-  var t = $('teams');
-  t.innerHTML = '<tr><th>Unit</th><th>Tech team quality</th><th>Monthly pay</th></tr>';
-  sp.teams.forEach(function (tm) { var r = t.insertRow(); [tm.unit, tm.quality, fmt(tm.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
-  $('admin').textContent = sp.admin.count + ' administrators. Berths needed ' + sp.berths.needed + ', available ' + sp.berths.available + (sp.berths.short ? ' (SHORT by ' + sp.berths.short + ')' : '') + '.';
-  var p = $('payroll');
-  p.innerHTML = '<tr><th>Group</th><th>Role</th><th>Name</th><th>Details</th><th>Count</th><th>Monthly pay</th></tr>';
-  sp.lines.forEach(function (l) { var r = p.insertRow(); [l.group, l.role, l.name, l.detail, l.count, fmt(l.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
-  var tr = p.insertRow(); tr.insertCell().innerHTML = '<b>Total</b>'; for (var i = 0; i < 4; i++) tr.insertCell(); tr.insertCell().innerHTML = '<b>' + fmt(sp.total_monthly) + ' C-Bills a month</b>';
+  var bt2 = $('bgTable'); bt2.innerHTML = '';
+  if ((s.backgrounds || []).length) bt2.innerHTML = '<tr><th>Background</th><th>Effect</th><th>Choice</th></tr>';
+  (s.backgrounds || []).forEach(function (g2) { var r = bt2.insertRow(); [g2.title, g2.text, g2.choice || ''].forEach(function (v) { r.insertCell().textContent = v; }); });
+  if (sp) {
+    var tt = $('teams');
+    tt.innerHTML = '<tr><th>Unit</th><th>Tech team quality</th><th>Monthly pay</th></tr>';
+    sp.teams.forEach(function (tm) { var r = tt.insertRow(); [tm.unit, tm.quality, fmt(tm.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
+    $('admin').textContent = sp.admin.count + ' administrators. Berths needed ' + sp.berths.needed + ', available ' + sp.berths.available + (sp.berths.short ? ' (SHORT by ' + sp.berths.short + ')' : '') + '.';
+    var pt = $('payroll');
+    pt.innerHTML = '<tr><th>Group</th><th>Role</th><th>Name</th><th>Details</th><th>Count</th><th>Monthly pay</th></tr>';
+    sp.lines.forEach(function (l) { var r = pt.insertRow(); [l.group, l.role, l.name, l.detail, l.count, fmt(l.monthly)].forEach(function (v) { r.insertCell().textContent = v; }); });
+    var tr = pt.insertRow(); tr.insertCell().innerHTML = '<b>Total</b>'; for (var i = 0; i < 4; i++) tr.insertCell(); tr.insertCell().innerHTML = '<b>' + fmt(sp.total_monthly) + ' C-Bills a month</b>';
+  }
 }
+
+function equip(x) {
+  if (!x.loadout) return '';
+  var h = '<details><summary>Weapons, armor, ammo</summary><b>Weapons by location:</b><ul>';
+  x.loadout.split(' | ').forEach(function (l) { h += '<li>' + esc(l) + '</li>'; });
+  h += '</ul>';
+  if (x.ammo) {
+    h += '<b>Ammunition:</b><ul>';
+    x.ammo.split(' | ').forEach(function (a) { var p = a.split(':'); h += '<li>' + esc(p[0]) + ': ' + esc(p[1]) + ' ton(s), ' + esc(p[2]) + ' shots</li>'; });
+    h += '</ul>';
+  }
+  if (x.ammoNote) h += '<i>Unknown shots per ton: ' + esc(x.ammoNote) + '</i>';
+  return h + '</details>';
+}
+
+/* one place that handles every button and dropdown */
+$('main').onclick = function (e) {
+  var bt = e.target.closest ? e.target.closest('button') : null;
+  if (!bt || !bt.dataset.act) return;
+  var a = bt.dataset.act, f = bt.dataset.f, u = bt.dataset.u, p = bt.dataset.p;
+  if (a === 'name') act({ action: 'build_set_formation', formation_id: f, name: $('nm_' + f).value }, 'Name saved.');
+  else if (a === 'formation') { var ch = $('ch_' + f); act({ action: 'build_set_formation', formation_id: f, formation_type: $('ft_' + f).value, choice: ch ? ch.value : '' }, 'Formation saved.'); }
+  else if (a === 'move') act({ action: 'build_move_unit', unit_id: u, lance: $('mv_' + u).value }, 'Unit moved.');
+  else if (a === 'damage') act({ action: 'build_set_damage', unit_id: u, armor_damage: $('ad_' + u).value, structure_damage: $('sd_' + u).value, ammo_tons_used: $('am_' + u).value }, 'Totals saved.');
+  else if (a === 'discharge') { if (confirm('Discharge this pilot? They leave the force and the payroll.')) act({ action: 'build_discharge_pilot', pilot_id: p }, 'Pilot discharged.'); }
+  else if (a === 'assign') { var tu = $('rs_' + p).value; if (!tu) { $('msg').textContent = 'Choose a unit first.'; return; } act({ action: 'build_assign_pilot', pilot_id: p, unit_id: tu }, 'Pilot assigned.'); }
+  else if (a === 'commander') {
+    var np = $('newCmd').value, cur = state.support && state.support.commander && state.support.commander.pilot_id;
+    if (np === cur) { $('msg').textContent = 'That pilot is already the Force Commander.'; return; }
+    if (!cur || confirm('Replace the Force Commander? Do this only if the commander has died or been removed. The old commander becomes an O1 officer.'))
+      act({ action: 'build_set_commander', pilot_id: np }, 'New Force Commander set.');
+  }
+};
+$('main').onchange = function (e) {
+  var el = e.target, a = el.dataset ? el.dataset.act : '';
+  if (a === 'pilot') {
+    if (el.value) act({ action: 'build_assign_pilot', pilot_id: el.value, unit_id: el.dataset.u }, 'Pilot assigned.');
+    else { var u = state.units.filter(function (x) { return x.unit_id === el.dataset.u; })[0]; if (u && u.pilot_id) act({ action: 'build_unassign_pilot', pilot_id: u.pilot_id }, 'Pilot moved to reserve.'); }
+  } else if (a === 'rank') act({ action: 'build_set_rank', pilot_id: el.dataset.p, rank: el.value }, 'Rank saved.');
+};
 </script>
 </body>
 </html>
