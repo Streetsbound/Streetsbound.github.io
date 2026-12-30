@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bring a Dropship - BattleMechs, vehicles and aircraft for sale</title>
+</head>
+<body>
+<h1>Bring a Dropship</h1>
+<p><a href="index.html">Back to Chaos March</a> | <a href="BrowseMarkets.html">Browse markets (equipment, armor, spare parts, and everything by market)</a></p>
+
+<h2>Log in</h2>
+<p>Player: <select id="pid"></select>
+Passphrase: <input id="pass" type="password" size="20">
+<button id="login">Log in</button></p>
+<p id="loginOut"></p>
+
+<div id="main" hidden>
+<p>Every BattleMech, combat vehicle and aircraft for sale at any market right now, including wrecks at Discount Dan's Pick and Pull.
+Bids are sealed: the highest bid at or above the reserve wins when the GM closes the auction, ties go to the earliest bid, and your bid is held from your balance until then.
+To see a market's equipment, armor and spare parts, use <a href="BrowseMarkets.html">Browse markets</a>.
+Pick a delivery option to see what shipping would cost for each unit; the charge is arranged with the GM when you win.</p>
+<p id="funds"></p>
+<p>Show: <select id="fKind"><option value="">All types</option><option value="mech">BattleMechs</option><option value="vehicle">Vehicles</option><option value="aircraft">Aircraft</option></select>
+System: <select id="fSys"><option value="">All systems</option></select>
+Sort: <select id="fSort">
+<option value="sys">System</option><option value="plow">Reserve, low to high</option><option value="phigh">Reserve, high to low</option>
+<option value="tons">Tonnage</option><option value="name">Name</option></select>
+<span id="count"></span></p>
+<p>Delivery: <select id="shipTo"></select> <span id="shipNote"></span></p>
+<p id="msg"></p>
+<div id="list"></div>
+</div>
+
+<script src="MarketCommon.js"></script>
+<script>
+var KINDS = { mech: 'mech', vehicle: 'vehicle', aircraft: 'aircraft' };
+function units() { return M.listings.filter(function (l) { return KINDS[l.category]; }); }
+
+function fillSystems() {
+  var sel = $('fSys'), cur = sel.value, names = {};
+  units().forEach(function (l) { names[l.system] = true; });
+  sel.innerHTML = '<option value="">All systems</option>';
+  Object.keys(names).sort().forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+  sel.value = names[cur] ? cur : '';
+}
+
+function draw() {
+  $('funds').innerHTML = fundsLine();
+  var k = $('fKind').value, s = $('fSys').value, rows = units().filter(function (l) { return (!k || l.category === k) && (!s || l.system === s); });
+  var sort = $('fSort').value;
+  rows.sort(function (a, b) {
+    if (sort === 'plow') return num(a.reserve_price) - num(b.reserve_price);
+    if (sort === 'phigh') return num(b.reserve_price) - num(a.reserve_price);
+    if (sort === 'tons') return num(a.tonnage) - num(b.tonnage) || String(a.name).localeCompare(b.name);
+    if (sort === 'name') return String(a.name).localeCompare(b.name);
+    return String(a.system).localeCompare(b.system) || String(a.name).localeCompare(b.name);
+  });
+  $('count').textContent = rows.length + ' for sale';
+  $('list').innerHTML = unitTable(rows, true, $('shipTo').value);
+}
+
+wireBids($('list'), $('msg'), function () { fillSystems(); draw(); });
+['fKind', 'fSys', 'fSort'].forEach(function (id) { $(id).addEventListener('change', draw); });
+$('shipTo').addEventListener('change', function () { try { localStorage.setItem('cm_shipto', $('shipTo').value); } catch (e) {} draw(); });
+wireLogin(function () { fillShipTo($('shipTo')); $('shipNote').textContent = shipLine(); fillSystems(); draw(); });
+</script>
+</body>
+</html>

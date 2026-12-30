@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browse markets</title>
+</head>
+<body>
+<h1>Browse markets</h1>
+<p><a href="index.html">Back to Chaos March</a> | <a href="BringaDropship.html">Bring a Dropship (all mechs, vehicles and aircraft for sale)</a></p>
+
+<h2>Log in</h2>
+<p>Player: <select id="pid"></select>
+Passphrase: <input id="pass" type="password" size="20">
+<button id="login">Log in</button></p>
+<p id="loginOut"></p>
+
+<div id="main" hidden>
+<p>Pick a market to see everything it has for sale. Larger markets carry more stock. Stock changes about every 30 days, when some unsold lines are sold to third parties and new ones arrive.
+Discount Dan's Pick and Pull locations sell wrecks, spare parts and engines at a discount; they are in the list too.</p>
+<p id="funds"></p>
+<p>Market: <select id="mkt"></select></p>
+<p id="info"></p>
+<p>Delivery: <select id="shipTo"></select> <span id="shipNote"></span></p>
+<p id="msg"></p>
+
+<h2>BattleMechs, vehicles and aircraft (sealed-bid auction)</h2>
+<div id="units"></div>
+
+<h2>Equipment, armor and spare parts (fixed prices)</h2>
+<p>Prices are per item, per ton, or as labelled. Buying fixed-price stock is arranged with the GM for now.</p>
+<div id="stock"></div>
+</div>
+
+<script src="MarketCommon.js"></script>
+<script>
+var ORDER = ['Weapons', 'Ammunition', 'Armor (per ton)', 'Other equipment', 'Spare parts', 'Engines'];
+
+function fillMarkets() {
+  var sel = $('mkt'), cur = sel.value;
+  sel.innerHTML = '';
+  M.markets.slice().sort(function (a, b) {
+    return String(a.system).localeCompare(b.system) || (String(a.kind) === 'dans' ? 1 : 0) - (String(b.kind) === 'dans' ? 1 : 0);
+  }).forEach(function (m) {
+    var o = document.createElement('option'); o.value = m.market_id; o.textContent = marketLabel(m); sel.appendChild(o);
+  });
+  if (cur && M.byId[cur]) sel.value = cur;
+}
+
+function stockTable(rows) {
+  if (!rows.length) return '<p>No stock listed.</p>';
+  var cats = {}; rows.forEach(function (s) { (cats[s.category] = cats[s.category] || []).push(s); });
+  var names = Object.keys(cats).sort(function (a, b) {
+    var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  }), h = '';
+  names.forEach(function (c) {
+    h += '<h3>' + esc(c) + '</h3><table border="1" cellpadding="3"><tr><th>Item</th><th>Available</th><th>Sold per</th><th>Price each (C-Bills)</th></tr>';
+    cats[c].sort(function (a, b) { return String(a.item).localeCompare(b.item); }).forEach(function (s) {
+      h += '<tr><td>' + esc(s.item) + '</td><td align="right">' + fmt(s.qty_left === '' ? s.qty : s.qty_left) + '</td><td>' + esc(s.unit_label) + '</td><td align="right">' + fmt(s.unit_price) + '</td></tr>';
+    });
+    h += '</table>';
+  });
+  return h;
+}
+
+function draw() {
+  $('funds').innerHTML = fundsLine();
+  var id = $('mkt').value, m = M.byId[id];
+  if (!m) { $('info').textContent = 'No markets yet. The GM needs to set them up.'; $('units').innerHTML = ''; $('stock').innerHTML = ''; return; }
+  $('info').innerHTML = '<b>' + esc(marketLabel(m)) + '</b><br>Location: ' + esc(m.system) + (m.hex ? ', hex ' + esc(m.hex) : '') +
+    (m.owner ? '<br>Held by: ' + esc(m.owner) : '') + (m.last_refresh ? '<br>Stock last refreshed: ' + esc(m.last_refresh) : '');
+  $('units').innerHTML = unitTable(M.listings.filter(function (l) { return l.market_id === id; }), false, $('shipTo').value);
+  $('stock').innerHTML = stockTable(M.stock.filter(function (s) { return s.market_id === id; }));
+}
+
+wireBids($('units'), $('msg'), draw);
+$('mkt').addEventListener('change', draw);
+$('shipTo').addEventListener('change', function () { try { localStorage.setItem('cm_shipto', $('shipTo').value); } catch (e) {} draw(); });
+wireLogin(function () { fillShipTo($('shipTo')); $('shipNote').textContent = shipLine(); fillMarkets(); draw(); });
+</script>
+</body>
+</html>
