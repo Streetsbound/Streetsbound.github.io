@@ -1,0 +1,556 @@
+{
+ "version": 1,
+ "status": "DRAFT: all numbers are proposals for the GM to change",
+ "era_letter_field": "3050+",
+ "letter_weights": {
+  "A": 8,
+  "B": 6,
+  "C": 4,
+  "D": 3,
+  "E": 2,
+  "F": 1
+ },
+ "blank_letter_counts_as": "D",
+ "refresh": {
+  "days": 30,
+  "unsold_line_replace_chance": 0.25,
+  "empty_lines": "refilled",
+  "note": "Runs whenever the GM refreshes the players' days"
+ },
+ "levels": {
+  "1": {
+   "units": {
+    "mech": 2,
+    "vehicle": 3,
+    "aero": 0
+   },
+   "max_letter": "C",
+   "max_unit_tons": 50,
+   "rules_levels": [
+    "Introductory",
+    "Standard"
+   ],
+   "qty": {
+    "each": [
+     1,
+     3
+    ],
+    "ton": [
+     1,
+     5
+    ],
+    "point": [
+     5,
+     20
+    ]
+   },
+   "armor_lines": 2,
+   "spare_dice": 2,
+   "spare_stores": [
+    "mech"
+   ],
+   "weapons_lines": 2,
+   "ammo_lines": 2,
+   "other_lines": 3,
+   "commercial_armor_lines": 1
+  },
+  "2": {
+   "units": {
+    "mech": 4,
+    "vehicle": 6,
+    "aero": 1
+   },
+   "max_letter": "D",
+   "max_unit_tons": 75,
+   "rules_levels": [
+    "Introductory",
+    "Standard",
+    "Advanced"
+   ],
+   "qty": {
+    "each": [
+     2,
+     6
+    ],
+    "ton": [
+     2,
+     10
+    ],
+    "point": [
+     10,
+     40
+    ]
+   },
+   "armor_lines": 3,
+   "spare_dice": 4,
+   "spare_stores": [
+    "mech",
+    "vehicle"
+   ],
+   "weapons_lines": 3,
+   "ammo_lines": 3,
+   "other_lines": 5,
+   "commercial_armor_lines": 1
+  },
+  "3": {
+   "units": {
+    "mech": 8,
+    "vehicle": 10,
+    "aero": 3
+   },
+   "max_letter": "E",
+   "max_unit_tons": 100,
+   "rules_levels": [
+    "Introductory",
+    "Standard",
+    "Advanced"
+   ],
+   "qty": {
+    "each": [
+     3,
+     10
+    ],
+    "ton": [
+     4,
+     20
+    ],
+    "point": [
+     20,
+     80
+    ]
+   },
+   "armor_lines": 4,
+   "spare_dice": 6,
+   "spare_stores": [
+    "mech",
+    "vehicle",
+    "aerospace"
+   ],
+   "weapons_lines": 4,
+   "ammo_lines": 4,
+   "other_lines": 7,
+   "commercial_armor_lines": 1
+  },
+  "4": {
+   "units": {
+    "mech": 12,
+    "vehicle": 16,
+    "aero": 6
+   },
+   "max_letter": "F",
+   "max_unit_tons": 100,
+   "rules_levels": [
+    "Introductory",
+    "Standard",
+    "Advanced",
+    "Experimental"
+   ],
+   "qty": {
+    "each": [
+     4,
+     16
+    ],
+    "ton": [
+     8,
+     40
+    ],
+    "point": [
+     40,
+     160
+    ]
+   },
+   "armor_lines": 5,
+   "spare_dice": 8,
+   "spare_stores": [
+    "mech",
+    "vehicle",
+    "aerospace"
+   ],
+   "weapons_lines": 6,
+   "ammo_lines": 5,
+   "other_lines": 9,
+   "commercial_armor_lines": 1
+  }
+ },
+ "units": {
+  "rules_level_weights": {
+   "Introductory": 4,
+   "Standard": 3,
+   "Advanced": 1,
+   "Experimental": 0.25,
+   "": 1
+  },
+  "technology_weights": {
+   "Inner Sphere": 1,
+   "Mixed": 0.5,
+   "Primitive": 0.5,
+   "Clan": 0,
+   "": 1
+  },
+  "clan_units_in_markets": false,
+  "min_price_fraction": 0.4,
+  "price_rule": "asking = max(min_price_fraction x base cost, base cost x (1 - 0.30 x armor share lost - 0.50 x structure share lost - 0.05 x number of crits))",
+  "damage_value": "shown in the line note as the cost of the replacement items (armor pips, structure points and crit items at master table prices). It does not set the price.",
+  "missing_cost": "base cost = battle value x median cost per battle value of the same weight class",
+  "damage_discount": {
+   "armor": 0.3,
+   "structure": 0.5,
+   "per_crit": 0.05
+  },
+  "source_split": {
+   "owner": 0.6,
+   "other": 0.3,
+   "any": 0.1,
+   "_note": "per unit line: owner faction RAT / another faction RAT / any valid unit. Primary RATs = Era Report 3062 tables (rat_3062.json, 2d6 odds); MegaMek 3064 weights (rat_3064.json) are the fallback when a faction has no matching primary entry in the level pool."
+  },
+  "faction_alias": {
+   "IND": "MERC",
+   "TCC": "TCC",
+   "ST": "ST"
+  },
+  "other_factions": [
+   "DC",
+   "FS",
+   "LA",
+   "CC",
+   "FWL",
+   "WOB",
+   "CS",
+   "MERC",
+   "TC",
+   "FRR"
+  ],
+  "rat_primary_alias": {
+   "DC": "Kurita",
+   "FS": "Davion",
+   "FC": "Davion",
+   "LA": "Steiner",
+   "CC": "Liao",
+   "FWL": "Marik",
+   "WOB": "Word of Blake",
+   "CS": "ComStar",
+   "IND": "Mercenary",
+   "MERC": "Mercenary",
+   "ST": "Periphery",
+   "TCC": "Periphery",
+   "TC": "Periphery",
+   "MOC": "Periphery",
+   "FRR": "FRR"
+  },
+  "upgrade_roll": {
+   "_note": "Slashed RAT entries (A/B): roll 2d6; meets or exceeds the faction target for the campaign year -> upgrade variant B, otherwise variant A. Uses the latest year row at or before campaign_year.",
+   "campaign_year": 3060,
+   "targets": {
+    "3059": {
+     "DC": 10,
+     "FCLA": 11,
+     "CC": 12,
+     "FWL": 12,
+     "SIC": 12,
+     "PM": 12,
+     "CSWOBFRR": 9
+    },
+    "3060": {
+     "DC": 9,
+     "FCLA": 10,
+     "CC": 11,
+     "FWL": 10,
+     "SIC": 11,
+     "PM": 12,
+     "CSWOBFRR": 9
+    },
+    "3061": {
+     "DC": 7,
+     "FCLA": 8,
+     "CC": 10,
+     "FWL": 8,
+     "SIC": 10,
+     "PM": 11,
+     "CSWOBFRR": 8
+    },
+    "3062": {
+     "DC": 5,
+     "FCLA": 6,
+     "CC": 7,
+     "FWL": 6,
+     "SIC": 7,
+     "PM": 9,
+     "CSWOBFRR": 6
+    }
+   },
+   "faction_column": {
+    "DC": "DC",
+    "FS": "FCLA",
+    "FC": "FCLA",
+    "LA": "FCLA",
+    "CC": "CC",
+    "FWL": "FWL",
+    "SIC": "SIC",
+    "WOB": "CSWOBFRR",
+    "CS": "CSWOBFRR",
+    "FRR": "CSWOBFRR",
+    "MERC": "PM",
+    "IND": "PM",
+    "TC": "PM",
+    "MOC": "PM",
+    "ST": "PM",
+    "TCC": "PM",
+    "PIR": "PM"
+   }
+  },
+  "damage_by_kind": {
+   "mech": {
+    "intact_chance": 0.05,
+    "discount": {
+     "armor": 0.3,
+     "structure": 0.5,
+     "per_crit": 0.05
+    },
+    "structure_min_d6": 4,
+    "crit_min_d6": 6
+   },
+   "vehicle": {
+    "intact_chance": 0.05,
+    "discount": {
+     "armor": 0.3,
+     "structure": 0.5,
+     "per_crit": 0.05
+    },
+    "structure_min_d6": 4,
+    "crit_min_d6": 6
+   },
+   "aero": {
+    "intact_chance": 0.05,
+    "discount": {
+     "armor": 0.3,
+     "structure": 0.5,
+     "per_crit": 0.05
+    },
+    "crit_min_d6": 4,
+    "_note": "Optional per kind: armor_bands, structure_bands (same shape as repair.json predamage). Missing = use repair.json."
+   }
+  },
+  "min_price_fraction_by_kind": {
+   "mech": 0.4,
+   "vehicle": 0.4,
+   "aero": 0.4
+  }
+ },
+ "categories": [
+  {
+   "id": "weapons",
+   "label": "Weapons",
+   "lines_key": "weapons_lines",
+   "pool": "weapons"
+  },
+  {
+   "id": "ammo",
+   "label": "Ammunition",
+   "lines_key": "ammo_lines",
+   "pool": "ammo"
+  },
+  {
+   "id": "armor_commercial",
+   "label": "Armor (per ton)",
+   "lines_key": "commercial_armor_lines",
+   "pool": "commercial_armor"
+  },
+  {
+   "id": "armor",
+   "label": "Armor (per ton)",
+   "lines_key": "armor_lines",
+   "pool": "armor"
+  },
+  {
+   "id": "other",
+   "label": "Other equipment",
+   "lines_key": "other_lines",
+   "subpools": [
+    {
+     "pool": "engines",
+     "share": 3
+    },
+    {
+     "pool": "mech_parts",
+     "share": 2
+    },
+    {
+     "pool": "vehicle_parts",
+     "share": 2
+    },
+    {
+     "pool": "aero_parts",
+     "share": 1
+    },
+    {
+     "pool": "misc",
+     "share": 3
+    }
+   ]
+  }
+ ],
+ "spare_parts": {
+  "stores": {
+   "mech": {
+    "label": "Spare parts, mech",
+    "price_per_ton": 10000
+   },
+   "vehicle": {
+    "label": "Spare parts, vehicle",
+    "price_per_ton": 8000
+   },
+   "aerospace": {
+    "label": "Spare parts, aerospace",
+    "price_per_ton": 15000
+   }
+  },
+  "parts_per_ton": 10,
+  "_note": "Per market: one line per store listed in levels[n].spare_stores, tons = (spare_dice)d6."
+ },
+ "dans": {
+  "wrecks": {
+   "mech": 3,
+   "vehicle": 4,
+   "aero": 1
+  },
+  "damage": "heavy: armor roll is the better of two; structure damage and one critical roll always; one extra critical roll",
+  "min_price_fraction": 0.2,
+  "engine_lines": 3,
+  "price_fraction_parts_and_engines": 0.5,
+  "unit_pool_level": 3,
+  "engine_qty": [
+   1,
+   3
+  ],
+  "wreck_price_factor": 0.6,
+  "spare_parts_dice": 4,
+  "wreck_price_factor_by_kind": {
+   "mech": 0.6,
+   "vehicle": 0.6,
+   "aero": 0.6
+  }
+ },
+ "campaign_year_note": "Runtime value should come from the Settings tab (campaign year). 3060 here is for testing. Units with date_introduced later than the campaign year are not sold.",
+ "pools": {
+  "weapons": {
+   "types": [
+    "Hv. Weap"
+   ],
+   "exclude_groups": [
+    "Capital Missiles"
+   ]
+  },
+  "ammo": {
+   "types": [
+    "Ammo"
+   ]
+  },
+  "commercial_armor": {
+   "items": [
+    "Commercial Armor, per ton"
+   ]
+  },
+  "armor": {
+   "groups": [
+    "Armor"
+   ],
+   "units": [
+    "per ton"
+   ],
+   "exclude_items": [
+    "Commercial Armor, per ton"
+   ],
+   "require_letter": true
+  },
+  "engines": {
+   "types": [
+    "Engine"
+   ],
+   "min_level_groups": {
+    "Engines (Aerospace)": 2
+   },
+   "rating_curve": {
+    "center": 200,
+    "width": 120
+   }
+  },
+  "mech_parts": {
+   "groups": [
+    "Mech Gyros",
+    "Mech Actuators"
+   ]
+  },
+  "vehicle_parts": {
+   "groups": [
+    "Vehicle Motive System",
+    "Vehicle Control Components",
+    "Vehicle Turret"
+   ]
+  },
+  "aero_parts": {
+   "groups": [
+    "Aerospace Sensors",
+    "Aerospace Flight Systems",
+    "Aerospace Controls",
+    "Aerospace Fuel"
+   ],
+   "min_level": 2
+  },
+  "misc": {
+   "groups": [
+    "Heat Sinks",
+    "Power Amplifiers",
+    "Industrial Equipment",
+    "Special Equipment",
+    "Other Equipment"
+   ]
+  }
+ },
+ "item_intro_year_override": {
+  "_note": "3050+ letters ignore introduction dates. Items listed here are hidden before this year. GM: please check these years.",
+  "Stealth Armor, per ton": 3063,
+  "Light Ferro-Fibrous Armor, per ton": 3067,
+  "Heavy Ferro-Fibrous Armor, per ton": 3067,
+  "Light Ferro-Aluminum Armor, per ton": 3067,
+  "Heavy Ferro-Aluminum Armor, per ton": 3067
+ },
+ "pricing": {
+  "_note": "Market price = base x level_mult x availability_mult (equipment) or unit_faction_mult (units) x category_mult. All 1.0 = list price. Discount Dan's ignores this block.",
+  "level_mult": {
+   "1": 1.25,
+   "2": 1.1,
+   "3": 1.0,
+   "4": 0.95
+  },
+  "availability_mult": {
+   "A": 0.9,
+   "B": 1.0,
+   "C": 1.1,
+   "D": 1.25,
+   "E": 1.5,
+   "F": 2.0
+  },
+  "category_mult": {
+   "Weapons": 1.0,
+   "Ammunition": 1.0,
+   "Armor (per ton)": 1.0,
+   "Other equipment": 1.0,
+   "Spare parts": 1.0,
+   "mech": 1.0,
+   "vehicle": 1.0,
+   "aircraft": 1.0
+  },
+  "unit_faction_mult": {
+   "_note": "Units only. 'in' = the unit appears in the market owner's Era Report 3062 RAT (either slash variant). Anything else is out of faction. Replaces the old RAT-source multiplier so it isn't counted twice.",
+   "in_faction": 1.0,
+   "out_of_faction": 1.25,
+   "upgrade_variant": 1.1,
+   "by_kind": {
+    "mech": 1.0,
+    "vehicle": 1.0,
+    "aero": 1.0,
+    "_note": "optional extra multiplier on the out-of-faction premium, per kind (1.0 = same premium)"
+   }
+  }
+ }
+}

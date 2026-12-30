@@ -1,0 +1,812 @@
+{
+ "version": 2,
+ "generated": "2026-12-25",
+ "status": "All repair rules decided. Only yard fees, facility modifiers and book spare parts cost multipliers are left, for later.",
+ "terms": {
+  "repair": "A roll to restore an item for free or with a small parts expense.",
+  "fixing": "Healing damage by any route.",
+  "route_1": "Repair: diagnose, then roll to repair the damaged item. Costs spare parts; no item is used.",
+  "route_2": "Replace: costs spare parts and uses the replacement item from the store.",
+  "armor": "Always route 2: replaced from the armor store, never repaired.",
+  "failed_roll": "Retry after 6 days with a better team (higher skill rating), or switch to route 2.",
+  "roll_granularity": "One roll per repair action (fix structure, fix gyros), not per line item.",
+  "support_points": "Dropped.",
+  "yard_fees_and_facilities": "Later."
+ },
+ "stores": {
+  "spare_parts": {
+   "status": "decided",
+   "parts_per_ton": 10,
+   "three_stores": [
+    {
+     "id": "spare_parts_mech",
+     "price_per_ton": 10000,
+     "price_per_part": 1000,
+     "covers": [
+      "mech",
+      "infantry"
+     ]
+    },
+    {
+     "id": "spare_parts_vehicle",
+     "price_per_ton": 8000,
+     "price_per_part": 800,
+     "covers": [
+      "vehicle"
+     ]
+    },
+    {
+     "id": "spare_parts_aerospace",
+     "price_per_ton": 15000,
+     "price_per_part": 1500,
+     "covers": [
+      "aerospace fighter",
+      "conventional fighter",
+      "large spacecraft"
+     ]
+    }
+   ],
+   "note": "Parts only cost C-Bills when bought or sold. A repair consumes parts, not C-Bills. Campaign Operations cost multipliers (tech and availability, quirks) are not applied yet."
+  },
+  "armor_tons_by_type": "One store per armor type, tracked in tons. Prices in the master table (Armor group, per ton lines)."
+ },
+ "repair_parts": {
+  "status": "decided",
+  "structure": {
+   "parts": "ceil(points_repaired / 5), rounded once on the whole action, plus the repair_action parts",
+   "route_2_item": "structure points taken from the store (master table per-point price)",
+   "status": "decided (action parts also apply to structure repairs)"
+  },
+  "tonnage_row": "Round up to the next matrix row. Under 20 tons use the 20 row; over 100 tons use the 100 row (also for vehicles over 100 tons).",
+  "parts_matrix": [
+   {
+    "tonnage": 20,
+    "gyro": 2,
+    "actuator": 3,
+    "weapon": 5,
+    "engine": 4,
+    "general": 1
+   },
+   {
+    "tonnage": 25,
+    "gyro": 3,
+    "actuator": 4,
+    "weapon": 6,
+    "engine": 5,
+    "general": 2
+   },
+   {
+    "tonnage": 30,
+    "gyro": 3,
+    "actuator": 4,
+    "weapon": 6,
+    "engine": 6,
+    "general": 2
+   },
+   {
+    "tonnage": 35,
+    "gyro": 3,
+    "actuator": 4,
+    "weapon": 6,
+    "engine": 7,
+    "general": 2
+   },
+   {
+    "tonnage": 40,
+    "gyro": 3,
+    "actuator": 4,
+    "weapon": 6,
+    "engine": 8,
+    "general": 2
+   },
+   {
+    "tonnage": 45,
+    "gyro": 4,
+    "actuator": 5,
+    "weapon": 7,
+    "engine": 9,
+    "general": 3
+   },
+   {
+    "tonnage": 50,
+    "gyro": 4,
+    "actuator": 5,
+    "weapon": 7,
+    "engine": 10,
+    "general": 3
+   },
+   {
+    "tonnage": 55,
+    "gyro": 4,
+    "actuator": 5,
+    "weapon": 7,
+    "engine": 11,
+    "general": 3
+   },
+   {
+    "tonnage": 60,
+    "gyro": 4,
+    "actuator": 5,
+    "weapon": 7,
+    "engine": 12,
+    "general": 3
+   },
+   {
+    "tonnage": 65,
+    "gyro": 5,
+    "actuator": 6,
+    "weapon": 8,
+    "engine": 13,
+    "general": 4
+   },
+   {
+    "tonnage": 70,
+    "gyro": 5,
+    "actuator": 6,
+    "weapon": 8,
+    "engine": 14,
+    "general": 4
+   },
+   {
+    "tonnage": 75,
+    "gyro": 5,
+    "actuator": 6,
+    "weapon": 8,
+    "engine": 15,
+    "general": 4
+   },
+   {
+    "tonnage": 80,
+    "gyro": 5,
+    "actuator": 6,
+    "weapon": 8,
+    "engine": 16,
+    "general": 4
+   },
+   {
+    "tonnage": 85,
+    "gyro": 6,
+    "actuator": 7,
+    "weapon": 9,
+    "engine": 17,
+    "general": 5
+   },
+   {
+    "tonnage": 90,
+    "gyro": 6,
+    "actuator": 7,
+    "weapon": 9,
+    "engine": 18,
+    "general": 5
+   },
+   {
+    "tonnage": 95,
+    "gyro": 6,
+    "actuator": 7,
+    "weapon": 9,
+    "engine": 19,
+    "general": 5
+   },
+   {
+    "tonnage": 100,
+    "gyro": 6,
+    "actuator": 7,
+    "weapon": 9,
+    "engine": 20,
+    "general": 5
+   }
+  ],
+  "category_to_matrix_column": {
+   "mech": {
+    "gyro": "gyro",
+    "actuator": "actuator",
+    "weapon": "weapon",
+    "engine": "engine",
+    "general": "general"
+   },
+   "vehicle": {
+    "control_components": "gyro",
+    "motive": "actuator",
+    "weapon": "weapon",
+    "engine": "engine",
+    "turret": "actuator",
+    "general": "general"
+   },
+   "aero": {
+    "avionics": "gyro",
+    "sensors": "gyro",
+    "weapon": "weapon",
+    "engine": "engine",
+    "landing_gear": "actuator",
+    "heat_sink": "general",
+    "general": "general"
+   },
+   "status": "decided"
+  },
+  "repair_action": {
+   "status": "decided",
+   "parts": "ceil(unit_tonnage / 10)",
+   "applies_to": "every repair action, route 1 and route 2",
+   "note": "60 tons = 6 parts; 20 tons = 2; 100 tons = 10"
+  },
+  "route_1": {
+   "status": "decided",
+   "steps": "Diagnose, then roll to repair the damaged item",
+   "parts": "repair_action parts + matrix parts for the category",
+   "item_used": false
+  },
+  "route_2": {
+   "status": "decided",
+   "steps": "Replace the item",
+   "parts": "repair_action parts + matrix parts for the category",
+   "item_used": true,
+   "item": "taken from the store (stock item; bought at its master table price)"
+  }
+ },
+ "predamage": {
+  "armor": {
+   "status": "decided",
+   "dice": "2d6",
+   "applies_to": [
+    "mech",
+    "vehicle",
+    "aero"
+   ],
+   "always_applies": true,
+   "rule": "pips_lost = ceil(armor_total x fraction)",
+   "basis_field": "armor_total",
+   "bands": [
+    {
+     "roll": [
+      2,
+      2
+     ],
+     "fraction": 0.1
+    },
+    {
+     "roll": [
+      3,
+      5
+     ],
+     "fraction": 0.2
+    },
+    {
+     "roll": [
+      6,
+      8
+     ],
+     "fraction": 0.4
+    },
+    {
+     "roll": [
+      9,
+      11
+     ],
+     "fraction": 0.65
+    },
+    {
+     "roll": [
+      12,
+      12
+     ],
+     "fraction": 1.0
+    }
+   ]
+  },
+  "mech": {
+   "status": "decided",
+   "trigger": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": [
+       1,
+       3
+      ],
+      "structure": false,
+      "crit_rolls": 0
+     },
+     {
+      "roll": [
+       4,
+       5
+      ],
+      "structure": true,
+      "crit_rolls": 0
+     },
+     {
+      "roll": [
+       6,
+       6
+      ],
+      "structure": true,
+      "crit_rolls": 1
+     }
+    ]
+   },
+   "structure": {
+    "dice": "2d6",
+    "rule": "points_lost = ceil(total_structure_points x fraction)",
+    "bands": [
+     {
+      "roll": [
+       2,
+       2
+      ],
+      "fraction": 0.2
+     },
+     {
+      "roll": [
+       3,
+       5
+      ],
+      "fraction": 0.3
+     },
+     {
+      "roll": [
+       6,
+       8
+      ],
+      "fraction": 0.35
+     },
+     {
+      "roll": [
+       9,
+       11
+      ],
+      "fraction": 0.4
+     },
+     {
+      "roll": [
+       12,
+       12
+      ],
+      "fraction": 0.5
+     }
+    ],
+    "note": "Matches the GM 20-100 ton table row for row; 75 tons uses 115 points"
+   },
+   "crit_table": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": 1,
+      "category": "general",
+      "record_only": true
+     },
+     {
+      "roll": 2,
+      "category": "gyro"
+     },
+     {
+      "roll": 3,
+      "category": "actuator"
+     },
+     {
+      "roll": 4,
+      "category": "weapon"
+     },
+     {
+      "roll": 5,
+      "category": "engine"
+     },
+     {
+      "roll": 6,
+      "category": "two_crits",
+      "reroll_dice": "1d5"
+     }
+    ],
+    "rules": [
+     "The same result may come up twice",
+     "Each critical damages one line",
+     "A general crit is a recorded line with no item price; fixing it costs parts only"
+    ]
+   },
+   "tonnage_rule": "Under 20 tons use the 20 row; over 100 tons the 100 row"
+  },
+  "vehicle": {
+   "status": "decided",
+   "trigger": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": [
+       1,
+       3
+      ],
+      "structure": false,
+      "crit_rolls": 0
+     },
+     {
+      "roll": [
+       4,
+       5
+      ],
+      "structure": true,
+      "crit_rolls": 0
+     },
+     {
+      "roll": [
+       6,
+       6
+      ],
+      "structure": true,
+      "crit_rolls": 1
+     }
+    ]
+   },
+   "structure": {
+    "dice": "2d6",
+    "rule": "points_lost = ceil(total_structure_points x fraction)",
+    "total_structure_points": "locations x ceil(tonnage/10); 4 locations without turret, 5 with (over 100 tons: 6 and 7)",
+    "bands": [
+     {
+      "roll": [
+       2,
+       2
+      ],
+      "fraction": 0.1
+     },
+     {
+      "roll": [
+       3,
+       5
+      ],
+      "fraction": 0.2
+     },
+     {
+      "roll": [
+       6,
+       8
+      ],
+      "fraction": 0.3
+     },
+     {
+      "roll": [
+       9,
+       11
+      ],
+      "fraction": 0.4
+     },
+     {
+      "roll": [
+       12,
+       12
+      ],
+      "fraction": 0.6
+     }
+    ]
+   },
+   "crit_table": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": 1,
+      "category": "control_components"
+     },
+     {
+      "roll": 2,
+      "category": "motive",
+      "titled": "Motive System",
+      "priced_like": "mech actuator: 95 x tonnage"
+     },
+     {
+      "roll": 3,
+      "category": "weapon"
+     },
+     {
+      "roll": 4,
+      "category": "engine"
+     },
+     {
+      "roll": 5,
+      "category": "turret",
+      "if_no_turret": "weapon"
+     },
+     {
+      "roll": 6,
+      "category": "two_crits",
+      "reroll_dice": "1d5"
+     }
+    ]
+   }
+  },
+  "aero": {
+   "status": "decided",
+   "structure": "none for fighters (decided)",
+   "trigger": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": [
+       1,
+       3
+      ],
+      "crit_rolls": 0
+     },
+     {
+      "roll": [
+       4,
+       6
+      ],
+      "crit_rolls": 1
+     }
+    ]
+   },
+   "crit_table": {
+    "dice": "1d6",
+    "results": [
+     {
+      "roll": 1,
+      "category": "avionics"
+     },
+     {
+      "roll": 2,
+      "category": "engine"
+     },
+     {
+      "roll": 3,
+      "category": "sensors"
+     },
+     {
+      "roll": 4,
+      "category": "weapon"
+     },
+     {
+      "roll": 5,
+      "category": "landing_gear_or_heat_sink",
+      "coin_flip": true
+     },
+     {
+      "roll": 6,
+      "category": "two_crits",
+      "reroll_dice": "1d5"
+     }
+    ]
+   }
+  }
+ },
+ "structure_points_by_tonnage": {
+  "20": 33,
+  "25": 43,
+  "30": 51,
+  "35": 58,
+  "40": 67,
+  "45": 75,
+  "50": 83,
+  "55": 91,
+  "60": 99,
+  "65": 104,
+  "70": 107,
+  "75": 115,
+  "80": 122,
+  "85": 130,
+  "90": 138,
+  "95": 145,
+  "100": 152
+ },
+ "price_lookup": {
+  "note": "Prices from equipment_master.csv; match on Group + Item. Round tonnage up to the next row (mechs 20-100; vehicles 5-175; fighters 5-100).",
+  "armor_pip": {
+   "group": "Armor",
+   "item": "{armor_name} Armor, per pip",
+   "armor_name_map": {
+    "Standard": "Standard",
+    "Standard (Clan)": "Standard",
+    "Ferro-Fibrous": "Ferro-Fibrous (Inner Sphere)",
+    "Ferro-Fibrous (Clan)": "Ferro-Fibrous (Clan)",
+    "Ferro-Fibrous Prototype": "Ferro-Fibrous (Inner Sphere)",
+    "Light Ferro-Fibrous": "Light Ferro-Fibrous",
+    "Heavy Ferro-Fibrous": "Heavy Ferro-Fibrous",
+    "Stealth": "Stealth",
+    "Commercial": "Commercial",
+    "Industrial": "Industrial",
+    "Heavy Industrial": "Heavy Industrial",
+    "Primitive": "Primitive",
+    "Reactive": "Reactive",
+    "Reflective": "Reflective",
+    "Hardened": "Hardened",
+    "Ferro-Lamellor": "Ferro-Lamellor",
+    "Patchwork": "Standard",
+    "Ferro-Aluminum": "Ferro-Aluminum (Inner Sphere)",
+    "Ferro-Aluminum (Clan)": "Ferro-Aluminum (Clan)",
+    "Heavy Ferro-Aluminum": "Heavy Ferro-Aluminum",
+    "Light Ferro-Aluminum": "Light Ferro-Aluminum"
+   },
+   "assumed_maps": [
+    "Ferro-Fibrous Prototype = Ferro-Fibrous IS",
+    "Patchwork = Standard"
+   ]
+  },
+  "armor_ton": {
+   "group": "Armor",
+   "item": "{armor_name} Armor, per ton"
+  },
+  "mech": {
+   "structure_point": {
+    "group": "Mech Structure Points",
+    "item": "Structure Point, {structure_name} {tonnage}t",
+    "structure_name_map": {
+     "Standard": "Standard",
+     "Standard (Clan)": "Standard",
+     "Endo Steel": "Endo-Steel",
+     "Endo Steel (Clan)": "Endo-Steel",
+     "Endo Steel Prototype": "Endo-Steel",
+     "Industrial": "Industrial",
+     "Composite": "Standard"
+    },
+    "assumed_maps": [
+     "Composite = Standard",
+     "Endo Steel Prototype = Endo-Steel"
+    ]
+   },
+   "engine": {
+    "group": "Engines (Mech)",
+    "item": "{engine_name} ER {rating}",
+    "engine_name_map": {
+     "Standard Fusion": "Standard Fusion",
+     "Light Fusion": "Light Fusion",
+     "XL Fusion": "XL Fusion IS",
+     "Compact Fusion": "Compact Fusion",
+     "XXL Fusion": "XXL Fusion",
+     "ICE": "ICE",
+     "Fuel Cell": "Fuel Cell",
+     "Fission": "Fission"
+    },
+    "rating_rule": "engine_rating from the CSV, rounded to a multiple of 5 within 10-400"
+   },
+   "gyro": {
+    "group": "Mech Gyros",
+    "item": "{Standard|Compact|Heavy Duty|XL} Gyro {tons} ton(s)",
+    "installed_tons": "ceil(engine_rating/100) x (Standard 1, Compact 1.5, Heavy Duty 2, XL 0.5), rounded up to a whole ton"
+   },
+   "actuator": {
+    "group": "Mech Actuators",
+    "item": "Actuator {tonnage}t"
+   },
+   "general": "record only, no item price",
+   "weapon": "one weapon from the unit list, master table Cost 1"
+  },
+  "vehicle": {
+   "engine": {
+    "group": "Engines (Vehicle)",
+    "item": "{engine_name} ER {rating} (40t)"
+   },
+   "structure_point": {
+    "group": "Vehicle Structure",
+    "item": "Structure Point {tonnage}t (no turret|with turret)"
+   },
+   "motive": {
+    "group": "Vehicle Motive System",
+    "item": "Motive System {tonnage}t"
+   },
+   "control_components": {
+    "group": "Vehicle Control Components",
+    "item": "Control Components {tonnage}t"
+   },
+   "turret": {
+    "group": "Vehicle Turret",
+    "item": "Turret, per turret ton",
+    "multiply_by": "turret tons"
+   },
+   "weapon": "one weapon from the unit list"
+  },
+  "aero": {
+   "engine": {
+    "group": "Engines (Aerospace)",
+    "item": "{engine_name} ER {rating} (50t)"
+   },
+   "sensors": {
+    "group": "Aerospace Sensors",
+    "item": "Sensors {tonnage}t"
+   },
+   "landing_gear": {
+    "group": "Aerospace Flight Systems",
+    "item": "Landing Gear {tonnage}t"
+   },
+   "avionics": {
+    "group": "Aerospace Controls",
+    "item": "Cockpit",
+    "note": "stand-in price; the TM has no aerospace fighter avionics line"
+   },
+   "heat_sink": {
+    "group": "Heat Sinks",
+    "item": "Heat Sink, single"
+   },
+   "structure_integrity": {
+    "group": "Aerospace Structural Integrity",
+    "items": [
+     "Structural Integrity point, Aerospace Fighter",
+     "Structural Integrity point, Conventional Fighter"
+    ],
+    "note": "fighters take no predamage to SI"
+   },
+   "weapon": "one weapon from the unit list"
+  }
+ },
+ "co_reference": {
+  "note": "Campaign Operations numbers, not adopted; kept for choosing roll modifiers later",
+  "monthly_spare_parts_use": "0.1 percent of a unit mass per month (0.01 percent for JumpShips and space stations); cost multipliers from the Equipment Availability and Cost table and quirks apply"
+ },
+ "open_decisions": [
+  "Yard fees and facilities; book spare parts cost multipliers (later)",
+  "Facility modifier values for the repair roll (later, with yard fees)"
+ ],
+ "timing": {
+  "status": "decided",
+  "repair_action_days": 4,
+  "retry_days": 6,
+  "better_team": "A team with a higher skill rating",
+  "partial_repairs": false,
+  "route_2_available_from_start": true
+ },
+ "repair_roll": {
+  "status": "decided",
+  "route_1": {
+   "dice": "2d6",
+   "success": "roll >= target number"
+  },
+  "route_2": "no roll",
+  "target_number": "base(team skill rating) + damage modifier + facility modifier",
+  "facility_modifier": 0,
+  "facility_note": "0 until facilities exist",
+  "armor": "never rolled",
+  "base_target_numbers": {
+   "Green": 7,
+   "Regular": 6,
+   "Veteran": 5,
+   "Elite": 3,
+   "note": "Campaign Operations table values, except Green 7"
+  },
+  "damage_modifiers": {
+   "structure_share_of_total_damaged": [
+    {
+     "up_to": 0.25,
+     "mod": -1
+    },
+    {
+     "up_to": 0.5,
+     "mod": 0
+    },
+    {
+     "up_to": 0.75,
+     "mod": 1
+    },
+    {
+     "up_to": 1.0,
+     "mod": 2
+    }
+   ],
+   "engine_crit_count": {
+    "1": -1,
+    "2": 0,
+    "3+": 2
+   },
+   "gyro_column_crit_count": {
+    "1": 1,
+    "2+": 4,
+    "applies_to": [
+     "gyro",
+     "control_components",
+     "avionics",
+     "sensors"
+    ]
+   },
+   "weapon_crit_count": {
+    "1": -3,
+    "2": -2,
+    "3": 0,
+    "4+": 2
+   },
+   "zero_modifier": [
+    "actuator",
+    "motive",
+    "turret",
+    "landing_gear",
+    "general",
+    "heat_sink"
+   ],
+   "count_basis": "number of crit lines of that kind recorded on the unit"
+  }
+ }
+}
