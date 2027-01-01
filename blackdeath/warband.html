@@ -16,6 +16,7 @@
 // PASTE THE CORRECT APPSCRIPT HERE YOU DIPSHIT. THE ONE THAT ENDS IN /EXEC
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI6-VzhDRUPY6lNG6F7Xf24Nu3MGZWgi3MrWIIraKbu2jb-YZWaKnKmz1fxZ5ntFCY/exec";
 
+
 // ---------- helpers ----------
 function parseCSV(text) {
   const rows = [];
@@ -134,7 +135,17 @@ function fighterBlock(f, notes) {
     ${f.notes ? "<p>Notes: " + esc(f.notes) + "</p>" : ""}`;
 }
 
-function show(data) {
+function campaignHtml(id, camp) {
+  if (!camp) return "";
+  const me = camp.warbands[id] || { controls: [], bonuses: [] };
+  const controls = me.controls.length ? "<ul>" + me.controls.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" : "<p>No locations controlled.</p>";
+  const bonuses = me.bonuses.length
+    ? "<ul>" + me.bonuses.map(b => `<li><b>${esc(b.location)}</b> (${esc(b.via)}): ${esc(b.text)}</li>`).join("") + "</ul>"
+    : "<p>None.</p>";
+  return `<h2>Locations controlled</h2>${controls}<h2>Active location bonuses</h2>${bonuses}<p><a href="locations.html">See all locations</a></p>`;
+}
+
+function show(data, camp) {
   const w = data.warband;
   const isActive = f => (f.status || "Active") === "Active";
   const active = data.fighters.filter(isActive);
@@ -157,7 +168,7 @@ function show(data) {
   const inactiveHtml = inactive.length ? "<h2>Dead and retired fighters</h2>" + inactive.map(f => fighterBlock(f, notes)).join("") : "";
 
   const holdingsHtml = data.holdings.length
-    ? "<ul>" + data.holdings.map(h => `<li>${esc(h.holding_name)}${h.status && h.status !== "Normal" ? " (" + esc(h.status) + ")" : ""}</li>`).join("") + "</ul>"
+    ? "<ul>" + data.holdings.map(h => `<li>${esc(h.holding_name)}${h.status && h.status !== "Normal" ? " (" + esc(h.status) + ")" : ""}${h.location ? " - " + esc(h.location) : ""}</li>`).join("") + "</ul>"
     : "<p>None.</p>";
   const stashHtml = data.stash.length
     ? "<ul>" + data.stash.map(s => `<li>${esc(itemName(s.item_key))} x${esc(s.qty || 1)} (${esc(s.kind)})</li>`).join("") + "</ul>"
@@ -175,13 +186,14 @@ function show(data) {
     ${notes.length ? "<p>Note:</p><ul>" + [...new Set(notes)].map(n => "<li>" + esc(n) + "</li>").join("") + "</ul>" : ""}
     <h2>Fighters</h2>${fightersHtml}
     <h2>Holdings</h2>${holdingsHtml}
+    ${campaignHtml(w.warband_id, camp)}
     <h2>Stash</h2>${stashHtml}
     ${inactiveHtml}`;
 }
 
 async function loadWarband(id) {
   const status = document.getElementById("status");
-  try { status.hidden = false; status.textContent = "Loading warband..."; show(await callScript({ action: "getWarband", id })); status.hidden = true; }
+  try { status.hidden = false; status.textContent = "Loading warband..."; const [wdata, camp] = await Promise.all([callScript({ action: "getWarband", id }), callScript({ action: "getLocations" }).catch(() => null)]); show(wdata, camp); status.hidden = true; }
   catch (err) { status.hidden = false; status.textContent = "Could not load the warband: " + err.message; }
 }
 
