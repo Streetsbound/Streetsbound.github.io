@@ -1,5 +1,83 @@
 <!DOCTYPE html>
 <html>
+<head><meta charset="utf-8"><title>Battles</title></head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Battles</h1>
+<p>Pick your warband, the warband you are challenging and the location you are fighting over. Issuing the challenge records the battle, rolls the scenario and twist, locks in both warband ratings, and rolls any underdog bonuses. Both warbands then have a battle to report.</p>
+
+<p id="status">Loading...</p>
+
+<div id="app" hidden>
+<p>You: <select id="me"></select></p>
+<p>Group key: <input id="groupKey" type="password" size="20"></p>
+<p>Challenge: <select id="opp"></select></p>
+<p>Location: <select id="loc"></select></p>
+<p id="locNote"></p>
+<p><button id="go">Issue Challenge!</button></p>
+<p id="message"></p>
+<div id="result"></div>
+<h2>Battles waiting for a report</h2>
+<div id="pending"></div>
+</div>
+
+<script>
+// Paste your Apps Script web app URL (it ends in /exec) between the quotes:
+const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";    Streetsbound
+    Streetsbound.github.io
+
+Repository navigation
+
+    Code
+    Issues
+    Pull requests
+    Agents
+    Actions
+    Projects
+    Wiki
+
+    Streetsbound.github.io/blackdeath
+
+/
+in
+main
+
+Indent mode
+Indent size
+Line wrap mode
+Editing battle.html file contents
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+<!DOCTYPE html>
+<html>
 <head><meta charset="utf-8"><title>Report a battle</title></head>
 <body>
 <p><a href="index.html">Home</a></p>
@@ -25,5 +103,156 @@
 
 <h2 id="submit">4. Submit</h2>
 <p>Review the changes, then submit. The report is logged.</p>
+</body>
+</html>
+
+Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
+
+
+async function callScript(params) {
+  const res = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+async function postToScript(payload) {
+  // text/plain avoids a browser pre-check that Apps Script web apps do not answer
+  const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function remembered(key, value) {
+  try { if (value === undefined) return localStorage.getItem(key) || ""; localStorage.setItem(key, value); } catch (e) { return ""; }
+}
+const $ = id => document.getElementById(id);
+const isLandmark = l => String(l.kind).toLowerCase() === "landmark";
+
+let WARBANDS = [], CAMP = null, BATTLES = [];
+
+function pendingIds() {
+  const ids = {};
+  BATTLES.filter(b => b.status === "Pending").forEach(b => { ids[b.warband_a] = b.battle_id; ids[b.warband_b] = b.battle_id; });
+  return ids;
+}
+
+function fillOpponents() {
+  const me = $("me").value, busy = pendingIds(), keep = $("opp").value;
+  $("opp").innerHTML = WARBANDS.filter(w => w.warband_id !== me).map(w =>
+    `<option value="${esc(w.warband_id)}"${busy[w.warband_id] ? " disabled" : ""}>${esc(w.warband_name)} (${esc(w.player || "?")})${busy[w.warband_id] ? " - has a battle to report" : ""}</option>`).join("");
+  if (keep && [...$("opp").options].some(o => o.value === keep && !o.disabled)) $("opp").value = keep;
+  else { const first = [...$("opp").options].find(o => !o.disabled); if (first) $("opp").value = first.value; }
+}
+
+function fillLocations() {
+  const me = $("me").value, keep = $("loc").value;
+  const mine = (CAMP.warbands[me] || { controls: [] }).controls;
+  const kindOf = {}; CAMP.locations.forEach(l => { kindOf[l.location] = isLandmark(l) ? "L" : "R"; });
+  const ownsRegular = mine.some(n => kindOf[n] === "R");
+  const label = l => {
+    const who = l.controller_name ? `, controlled by ${l.controller_name}` : (l.holders.length ? `, held by ${l.holders[0].warband_name}` : "");
+    return `${l.location} (${l.used}/${l.slots}${who})`;
+  };
+  const regular = CAMP.locations.filter(l => !isLandmark(l)).map(l => `<option value="${esc(l.location)}">${esc(label(l))}</option>`).join("");
+  const landmarks = ownsRegular ? CAMP.locations.filter(isLandmark).map(l => `<option value="${esc(l.location)}">${esc(label(l))}</option>`).join("") : "";
+  $("loc").innerHTML = `<optgroup label="Locations">${regular}</optgroup>` + (landmarks ? `<optgroup label="Landmarks">${landmarks}</optgroup>` : "");
+  if (keep && [...$("loc").options].some(o => o.value === keep)) $("loc").value = keep;
+  $("locNote").textContent = ownsRegular ? "" : "Landmarks appear here once you control a regular location.";
+  locChanged();
+}
+
+// A landmark that already has a holder can only be fought for against that holder
+function locChanged() {
+  const l = CAMP.locations.filter(x => x.location === $("loc").value)[0];
+  if (l && isLandmark(l) && l.holders.length) {
+    const holder = l.holders[0].warband_id;
+    const free = [...$("opp").options].some(o => o.value === holder && !o.disabled);
+    if (free) $("opp").value = holder;
+    $("locNote").textContent = `${l.location} is held by ${l.holders[0].warband_name}, so they are the opponent` + (free ? "." : ", but they already have a battle to report.");
+  }
+}
+
+function showPending() {
+  const p = BATTLES.filter(b => b.status === "Pending");
+  $("pending").innerHTML = p.length
+    ? "<ul>" + p.map(b => `<li>${esc(b.battle_id)}: ${esc(b.warband_a_name)} vs ${esc(b.warband_b_name)} at ${esc(b.location)} - ${esc(b.scenario)} (${esc(b.twist)}) <button data-cancel="${esc(b.battle_id)}">Cancel</button></li>`).join("") + "</ul>"
+    : "<p>None.</p>";
+}
+
+function showResult(r) {
+  const s = r.scenario;
+  const under = `${esc(r.underdog_name)}${r.tied ? " (equal ratings, decided by a roll)" : ""}`;
+  const bonuses = r.gap < 100
+    ? "None. The rating gap is under 100."
+    : (r.bonuses.length ? "<ul>" + r.bonuses.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>" : "None. Rolled " + esc(r.bonus_rolls.join(", ")) + ".");
+  $("result").innerHTML = `
+    <h2>Battle ${esc(r.battle_id)}</h2>
+    <p>${esc(r.warband_a_name)} (rating ${r.rating_a}) vs ${esc(r.warband_b_name)} (rating ${r.rating_b})<br>
+    Location: ${esc(r.location)}${r.location_controller_name ? " (controlled by " + esc(r.location_controller_name) + ")" : " (nobody controls it)"}</p>
+    <h3>Scenario ${esc(s.number)}: ${esc(s.name)} (rolled ${s.roll}, page ${esc(s.page)})</h3>
+    <p>${esc(s.premise)}</p>
+    <h3>Twist: ${esc(s.twist)}</h3>
+    <p>${esc(s.twist_effect)}</p>
+    ${s.twist_aftermath ? "<p>Aftermath: " + esc(s.twist_aftermath) + "</p>" : ""}
+    <p>Treasure: ${esc(s.treasure_setup)}${s.treasure_value && s.treasure_value !== "n/a" ? " (" + esc(s.treasure_value) + ")" : ""}</p>
+    <h3>Underdog: ${under} (rating gap ${r.gap})</h3>
+    <p>Underdog bonuses:</p>${bonuses}`;
+}
+
+async function refresh() {
+  [CAMP, BATTLES] = await Promise.all([callScript({ action: "getLocations" }), callScript({ action: "listBattles" })]);
+  fillOpponents(); fillLocations(); showPending();
+}
+
+$("me").addEventListener("change", () => { fillOpponents(); fillLocations(); });
+$("loc").addEventListener("change", locChanged);
+
+$("go").addEventListener("click", async () => {
+  const key = $("groupKey").value, msg = $("message");
+  if (!key) { msg.textContent = "Enter the group key first."; return; }
+  if (!$("opp").value) { msg.textContent = "There is nobody to challenge right now."; return; }
+  $("go").disabled = true; msg.textContent = "Issuing the challenge...";
+  try {
+    const me = WARBANDS.filter(w => w.warband_id === $("me").value)[0];
+    const res = await postToScript({ action: "createBattle", key: key, warband_id: me.warband_id, opponent_id: $("opp").value, location: $("loc").value });
+    remembered("bdcGroupKey", key); remembered("bdcMyWarband", me.warband_id);
+    msg.textContent = "Challenge issued.";
+    showResult(res);
+    await refresh();
+  } catch (err) { msg.textContent = "Could not issue the challenge: " + err.message; }
+  $("go").disabled = false;
+});
+
+$("pending").addEventListener("click", async e => {
+  const id = e.target.dataset.cancel;
+  if (!id) return;
+  const key = $("groupKey").value, msg = $("message");
+  if (!key) { msg.textContent = "Enter the group key first."; return; }
+  if (!confirm("Cancel battle " + id + "? Both warbands go back to having no battle to report.")) return;
+  e.target.disabled = true; msg.textContent = "Cancelling...";
+  try {
+    await postToScript({ action: "cancelBattle", key: key, battle_id: id });
+    remembered("bdcGroupKey", key);
+    msg.textContent = "Battle " + id + " cancelled.";
+    await refresh();
+  } catch (err) { msg.textContent = "Could not cancel: " + err.message; e.target.disabled = false; }
+});
+
+(async function () {
+  const status = $("status");
+  if (SCRIPT_URL.startsWith("PASTE_")) { status.textContent = "Set SCRIPT_URL near the top of this file first."; return; }
+  try {
+    WARBANDS = await callScript({ action: "listWarbands" });
+    if (WARBANDS.length < 2) { status.textContent = "Need at least two saved warbands to issue a challenge."; return; }
+    $("me").innerHTML = WARBANDS.map(w => `<option value="${esc(w.warband_id)}">${esc(w.warband_name)} (${esc(w.player || "?")})</option>`).join("");
+    const mine = remembered("bdcMyWarband");
+    if (mine && WARBANDS.some(w => w.warband_id === mine)) $("me").value = mine;
+    $("groupKey").value = remembered("bdcGroupKey");
+    await refresh();
+    $("app").hidden = false; status.hidden = true;
+  } catch (err) { status.textContent = "Could not load: " + err.message; }
+})();
+</script>
 </body>
 </html>
