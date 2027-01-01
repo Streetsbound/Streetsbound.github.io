@@ -1,0 +1,19 @@
+Table,Roll,Name,Result,Stat,Change,Black Rot Levels,Bonus XP,Rules Text
+Normal,11-15,Killed,Killed,,,,,
+Normal,16,Gut Wound,Injury,Life,halve,,,Halve the fighter's Life value (rounding up).
+Normal,21,Blinded In One Eye,Injury,Bow,reduce,,,The fighter's Bow value is reduced by 1.
+Normal,22,Fractured Arm,Injury,Blade,reduce,,,The fighter's Blade value is reduced by 1.
+Normal,23,Broken Leg,Injury,Move,halve,,,Halve the fighter's Move value (rounding up).
+Normal,24,Head Injury,Injury,Initiative,halve,,,Halve the fighter's Initiative value (rounding up).
+Normal,25,Frayed Nerves,Injury,Willpower,halve,,,Halve the fighter's Willpower value (rounding up).
+Normal,26,Chronic Black Rot,Black Rot,,,2,,The fighter gains 2 levels of Black Rot.
+Normal,31-46,Black Rot,Black Rot,,,1,,The fighter gains 1 level of Black Rot.
+Normal,51-65,Full Recovery,Full Recovery,,,,,The fighter is found by their allies unconscious with only minor injuries. They make a full recovery.
+Normal,66,Heroic Escape,Full Recovery,,,,10,"The fighter makes a full recovery. In addition, they earn 10 bonus experience in Step Three of the aftermath."
+Beast,1-2,Killed,Killed,,,,,
+Beast,3-6,Full Recovery,Full Recovery,,,,,The fighter makes a full recovery.
+Skeleton,1,Laid to Rest,Killed,,,,,The undead creature is undone. Treat this result as killed.
+Skeleton,2-6,Full Recovery,Full Recovery,,,,,The fighter suffers no lasting effects.
+Demon,1,Banished,Killed,,,,,The demon is banished from the mortal world for 666 years. Treat this result as killed.
+Demon,2-3,Fractured Essence,Missed,,,,,The demon misses the next battle.
+Demon,4-6,Unharmed,Full Recovery,,,,,Mortal weapons are not enough to deal lasting harm. Treat this result as full recovery.
