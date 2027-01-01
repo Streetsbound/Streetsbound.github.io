@@ -16,7 +16,6 @@
 // PASTE THE CORRECT APPSCRIPT HERE YOU DIPSHIT. THE ONE THAT ENDS IN /EXEC
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI6-VzhDRUPY6lNG6F7Xf24Nu3MGZWgi3MrWIIraKbu2jb-YZWaKnKmz1fxZ5ntFCY/exec";
 
-
 // ---------- helpers ----------
 function parseCSV(text) {
   const rows = [];
@@ -53,14 +52,14 @@ async function callScript(params) {
 }
 const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
+ 
 // Rank from total XP (rank table in the aftermath rules, step 3)
 const RANK_MIN = [0, 7, 13, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 180, 200, 240, 280, 320, 360, 400];
 function rankFor(xp) { let r = 1; RANK_MIN.forEach((min, i) => { if (xp >= min) r = i + 1; }); return r; }
-
+ 
 // ---------- data ----------
 let UNITS = {}, ITEMS = {}, SKILLS = {}, SPELLS = {}, EFFECTS = {};
-
+ 
 function itemName(key) {
   const row = ITEMS[key];
   return row ? row["Name"] : (String(key).split("|").pop());
@@ -70,7 +69,7 @@ function nextRank(xp) {
   return i === -1 ? "max rank" : (RANK_MIN[i] - xp) + " XP to rank " + (i + 1);
 }
 const dash = v => (v === "" || v == null) ? "-" : esc(v);
-
+ 
 function gearTable(f, notes) {
   if (!f.wargear.length) return "<p>Wargear: none</p>";
   let total = 0;
@@ -90,7 +89,29 @@ function gearTable(f, notes) {
     <tr><th>Wargear</th><th>Type</th><th>Range</th><th>Atk</th><th>Rend</th><th>Dmg</th><th>Crit</th><th>Armour</th><th>Traits</th><th>Cost</th><th>Source</th></tr>
     ${rows}<tr><td colspan="9">Total</td><td colspan="2">${total}s</td></tr></table>`;
 }
-
+ 
+// Stats after advancement rolls and injuries. Advances apply first, then injuries.
+function statVal(t) { const n = parseInt(String(t), 10); return isNaN(n) ? null : n; }
+function effectiveStats(u, f) {
+  const base = { Move: u["Move"], Blade: u["Blade"], Bow: u["Bow"], Armor: u["Armor"], Initiative: u["Initiative"], Willpower: u["Willpower"], Life: u["Life"] };
+  const out = Object.assign({}, base);
+  (f.advances || []).filter(a => a.status === "Done" && a.stat && Number(a.delta)).forEach(a => {
+    const n = statVal(out[a.stat]); if (n === null) return;
+    const d = Number(a.delta);
+    if (a.stat === "Blade" || a.stat === "Bow") out[a.stat] = Math.max(2, n - d) + "+";
+    else if (a.stat === "Move") out.Move = (n + d) + '"';
+    else out[a.stat] = String(n + d);
+  });
+  (f.injuries || []).forEach(i => {
+    if (!i.stat) return;
+    const n = statVal(out[i.stat]); if (n === null) return;
+    if (i.change === "halve") out[i.stat] = i.stat === "Move" ? Math.ceil(n / 2) + '"' : String(Math.ceil(n / 2));
+    if (i.change === "reduce") out[i.stat] = Math.min(6, n + 1) + "+";
+  });
+  return { base: base, now: out };
+}
+const statCell = (e, k) => e.now[k] === e.base[k] ? dash(e.now[k]) : `<b>${esc(e.now[k])}</b> (base ${esc(e.base[k])})`;
+ 
 function fighterBlock(f, notes) {
   const u = UNITS[f.unit_name];
   if (!u) notes.push(`Unit "${f.unit_name}" is not in units.csv (cost counted as 0).`);
@@ -98,43 +119,49 @@ function fighterBlock(f, notes) {
   const gear = f.wargear.reduce((t, g) => t + (ITEMS[g.item_key] ? num(ITEMS[g.item_key]["Silver"]) : 0), 0);
   const cost = u ? num(u["Cost"]) : 0;
   const status = f.status || "Active";
-
+ 
+  const eff = u ? effectiveStats(u, f) : null;
   const statRow = u ? `<table border="1" cellpadding="3" cellspacing="0">
     <tr><th>Move</th><th>Blade</th><th>Bow</th><th>Armor</th><th>Init</th><th>Will</th><th>Life</th></tr>
-    <tr><td>${dash(u["Move"])}</td><td>${dash(u["Blade"])}</td><td>${dash(u["Bow"])}</td><td>${dash(u["Armor"])}</td>
-    <td>${dash(u["Initiative"])}</td><td>${dash(u["Willpower"])}</td><td>${dash(u["Life"])}</td></tr></table>` : "";
-
+    <tr><td>${statCell(eff, "Move")}</td><td>${statCell(eff, "Blade")}</td><td>${statCell(eff, "Bow")}</td><td>${dash(u["Armor"])}</td>
+    <td>${statCell(eff, "Initiative")}</td><td>${statCell(eff, "Willpower")}</td><td>${statCell(eff, "Life")}</td></tr></table>` : "";
+  const rot = num(f.black_rot);
+  const injuryHtml = (f.injuries && f.injuries.length) || rot
+    ? "<p>Injuries:</p><ul>" + (f.injuries || []).map(i => `<li>${esc(i.injury_name)} (${i.permanent === "Y" ? "permanent" : "temporary"})${i.note ? ": " + esc(i.note) : ""}</li>`).join("") + (rot ? `<li>Black Rot level ${rot}</li>` : "") + "</ul>" : "";
+  const advHtml = (f.advances || []).filter(a => a.status === "Done" && a.detail).length
+    ? "<p>Advancements:</p><ul>" + f.advances.filter(a => a.status === "Done" && a.detail).map(a => `<li>${esc(a.detail)}</li>`).join("") + "</ul>" : "";
+ 
   const skills = f.skills.length ? "<ul>" + f.skills.map(s => {
     const k = SKILLS[s.skill_name];
     return `<li><b>${esc(s.skill_name)}</b>${s.source ? " (" + esc(s.source) + ")" : ""}${k && k["Effect"] ? ": " + esc(k["Effect"]) : ""}</li>`;
   }).join("") + "</ul>" : " none";
-
+ 
   const spellList = (f.spells || []);
   const spells = spellList.length ? "<ul>" + spellList.map(sp => {
     const k = SPELLS[sp.spell_name];
     return `<li><b>${esc(sp.spell_name)}</b>${k ? " (" + esc(k["Spell Type"]) + ", cast " + esc(k["Casting Value"]) + ")" + (k["Effect"] ? ": " + esc(k["Effect"]) : "") : ""}</li>`;
   }).join("") + "</ul>" : "";
-
+ 
   // flags: skills and spells that change this fighter's scroll or the aftermath
   const flags = [];
   f.skills.forEach(s => { const e = EFFECTS[s.skill_name]; if (e) flags.push({ kind: e["Scroll Effect"], text: `${s.skill_name}: ${e["Scroll Note"]}` }); });
   (f.spells || []).forEach(sp => { const k = SPELLS[sp.spell_name]; if (k && String(k["Campaign Effect"]).toUpperCase() === "Y") flags.push({ kind: "Spell", text: `${sp.spell_name}: ${k["Campaign Effect Note"] || "has a campaign effect"}` }); });
   const flagHtml = flags.length ? "<p><b>Scroll changes:</b></p><ul>" + flags.map(x => `<li>[${esc(x.kind)}] ${esc(x.text)}</li>`).join("") + "</ul>" : "";
-
+ 
   const rules = u && u["Special Rules"] ? `<p>Special rules: ${esc(u["Special Rules"])}</p>` : "";
   const fixed = u && u["Fixed Weapon / Included Gear"] ? `<p>Included gear: ${esc(u["Fixed Weapon / Included Gear"])}</p>` : "";
-
+ 
   return `<h3>${esc(f.fighter_name)}${status === "Active" ? "" : " [" + esc(status) + "]"}${flags.length ? " [scroll changes]" : ""}</h3>
     <p>${esc(f.unit_name)}${u ? " (" + esc(u["Type"]) + ")" : ""}<br>
     Rank ${rankFor(xp)} - ${xp} XP (${nextRank(xp)})<br>
     Rating: ${cost}s fighter + ${gear}s wargear + ${xp} XP = ${cost + gear + xp}${status === "Active" ? "" : " (not counted - " + esc(status) + ")"}</p>
-    ${statRow}${rules}${fixed}
+    ${statRow}${injuryHtml}${advHtml}${rules}${fixed}
     ${flagHtml}
     <p>Skills:${skills}</p>${spells ? "<p>Spells:</p>" + spells : ""}
     ${gearTable(f, notes)}
     ${f.notes ? "<p>Notes: " + esc(f.notes) + "</p>" : ""}`;
 }
-
+ 
 function campaignHtml(id, camp) {
   if (!camp) return "";
   const me = camp.warbands[id] || { controls: [], bonuses: [] };
@@ -144,7 +171,7 @@ function campaignHtml(id, camp) {
     : "<p>None.</p>";
   return `<h2>Locations controlled</h2>${controls}<h2>Active location bonuses</h2>${bonuses}<p><a href="locations.html">See all locations</a></p>`;
 }
-
+ 
 function show(data, camp) {
   const w = data.warband;
   const isActive = f => (f.status || "Active") === "Active";
@@ -163,17 +190,17 @@ function show(data, camp) {
   });
   const countText = Object.keys(counts).map(t => counts[t] + " " + t).join(", ") || "none";
   const rating = fighterCost + gearCost + xpTotal;
-
+ 
   const fightersHtml = active.map(f => fighterBlock(f, notes)).join("") || "<p>No active fighters.</p>";
   const inactiveHtml = inactive.length ? "<h2>Dead and retired fighters</h2>" + inactive.map(f => fighterBlock(f, notes)).join("") : "";
-
+ 
   const holdingsHtml = data.holdings.length
     ? "<ul>" + data.holdings.map(h => `<li>${esc(h.holding_name)}${h.status && h.status !== "Normal" ? " (" + esc(h.status) + ")" : ""}${h.location ? " - " + esc(h.location) : ""}</li>`).join("") + "</ul>"
     : "<p>None.</p>";
   const stashHtml = data.stash.length
     ? "<ul>" + data.stash.map(s => `<li>${esc(itemName(s.item_key))} x${esc(s.qty || 1)} (${esc(s.kind)})</li>`).join("") + "</ul>"
     : "<p>Empty.</p>";
-
+ 
   document.getElementById("view").innerHTML = `
     <h2>${esc(w.warband_name)}</h2>
     <p>Faction: ${esc(w.faction)}<br>
@@ -190,17 +217,17 @@ function show(data, camp) {
     <h2>Stash</h2>${stashHtml}
     ${inactiveHtml}`;
 }
-
+ 
 async function loadWarband(id) {
   const status = document.getElementById("status");
   try { status.hidden = false; status.textContent = "Loading warband..."; const [wdata, camp] = await Promise.all([callScript({ action: "getWarband", id }), callScript({ action: "getLocations" }).catch(() => null)]); show(wdata, camp); status.hidden = true; }
   catch (err) { status.hidden = false; status.textContent = "Could not load the warband: " + err.message; }
 }
-
+ 
 // ---------- start ----------
 document.getElementById("pick").addEventListener("change", e => { history.replaceState(null, "", "?id=" + encodeURIComponent(e.target.value)); loadWarband(e.target.value); });
 document.getElementById("reload").addEventListener("click", () => loadWarband(document.getElementById("pick").value));
-
+ 
 (async function () {
   const status = document.getElementById("status");
   if (SCRIPT_URL.startsWith("PASTE_")) { status.textContent = "Set SCRIPT_URL near the top of this file first."; return; }
