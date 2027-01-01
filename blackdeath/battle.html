@@ -4,7 +4,7 @@
 <body>
 <p><a href="index.html">Home</a></p>
 <h1>Battles</h1>
-<p>Pick your warband, the warband you are challenging and the location you are fighting over. Issuing the challenge records the battle, rolls the scenario and twist, locks in both warband ratings, and rolls any underdog bonuses. Both warbands then have a battle to report.</p>
+<p>Pick your warband, the warband you are challenging and the location you are fighting over. Issuing the challenge records the battle, rolls the scenario and twist, locks in both warband ratings, and rolls any underdog bonuses. Both warbands then have a battle to report. After the game, the winner starts the report below and the loser confirms it.</p>
 
 <p id="status">Loading...</p>
 
@@ -19,6 +19,8 @@
 <div id="result"></div>
 <h2>Battles waiting for a report</h2>
 <div id="pending"></div>
+<h2>Report a result (for the warband picked in "You")</h2>
+<div id="report"></div>
 </div>
 
 <script>
@@ -46,10 +48,13 @@ const $ = id => document.getElementById(id);
 const isLandmark = l => String(l.kind).toLowerCase() === "landmark";
 
 let WARBANDS = [], CAMP = null, BATTLES = [];
+const OPEN = ["Pending", "Reported", "Disputed"];            // a warband in one of these cannot start another battle
+const NOT_COUNTING = ["abandoned", "forfeited", "lost", "seized"];
+const wbName = id => (WARBANDS.filter(w => w.warband_id === id)[0] || {}).warband_name || id;
 
 function pendingIds() {
   const ids = {};
-  BATTLES.filter(b => b.status === "Pending").forEach(b => { ids[b.warband_a] = b.battle_id; ids[b.warband_b] = b.battle_id; });
+  BATTLES.filter(b => OPEN.indexOf(b.status) >= 0).forEach(b => { ids[b.warband_a] = b.battle_id; ids[b.warband_b] = b.battle_id; });
   return ids;
 }
 
@@ -90,10 +95,184 @@ function locChanged() {
 }
 
 function showPending() {
-  const p = BATTLES.filter(b => b.status === "Pending");
+  const p = BATTLES.filter(b => OPEN.indexOf(b.status) >= 0);
   $("pending").innerHTML = p.length
-    ? "<ul>" + p.map(b => `<li>${esc(b.battle_id)}: ${esc(b.warband_a_name)} vs ${esc(b.warband_b_name)} at ${esc(b.location)} - ${esc(b.scenario)} (${esc(b.twist)}) <button data-cancel="${esc(b.battle_id)}">Cancel</button></li>`).join("") + "</ul>"
+    ? "<ul>" + p.map(b => `<li>${esc(b.battle_id)} [${esc(b.status)}]: ${esc(b.warband_a_name)} vs ${esc(b.warband_b_name)} at ${esc(b.location)} - ${esc(b.scenario)} (${esc(b.twist)}) <button data-cancel="${esc(b.battle_id)}">Cancel</button></li>`).join("") + "</ul>"
     : "<p>None.</p>";
+}
+
+// ---------- reporting a result ----------
+const countingOf = w => (w.holdings || []).filter(h => NOT_COUNTING.indexOf(String(h.status || "").trim().toLowerCase()) < 0);
+const kindOfLocation = name => { const l = CAMP.locations.filter(x => x.location === name)[0]; return l ? String(l.kind).toLowerCase() : ""; };
+const locRow = name => CAMP.locations.filter(x => x.location === name)[0] || { used: 0, slots: 5 };
+const holdingOptions = list => list.map(h => `<option value="${esc(h.holding_id)}">${esc(h.holding_name)}${h.location ? " (" + esc(h.location) + ")" : ""}</option>`).join("");
+const byId = id => BATTLES.filter(b => b.battle_id === id)[0];
+
+function battleHeader(b) {
+  const bonuses = b.underdog_bonuses ? ": " + esc(b.underdog_bonuses) : "";
+  return `<h3>${esc(b.battle_id)}: ${esc(b.warband_a_name)} vs ${esc(b.warband_b_name)} at ${esc(b.location)}</h3>
+    <p>${esc(b.scenario)} (${esc(b.twist)}). Underdog: ${esc(wbName(b.underdog))}${bonuses}.</p>`;
+}
+
+function choiceText(b) {
+  const c = b.prize_choice;
+  if (c === "Seize Prize") return `Seize the Prize (${esc(b.prize_holding)})`;
+  if (c === "Seize Hidden Holding") return "Seize the Hidden Holding";
+  if (c === "Seize Enemy Holding") return "Seize an enemy holding";
+  if (c === "Take Landmark") return "Take the landmark";
+  return esc(c);
+}
+
+function renderReport() {
+  const me = $("me").value;
+  const mine = BATTLES.filter(b => (b.warband_a === me || b.warband_b === me) && (OPEN.indexOf(b.status) >= 0 || b.status === "Confirmed"));
+  const confirmed = mine.filter(b => b.status === "Confirmed").slice(0, 1);      // newest only (the list is newest first)
+  const shown = mine.filter(b => OPEN.indexOf(b.status) >= 0).concat(confirmed);
+  if (!shown.length) { $("report").innerHTML = "<p>This warband has no battle to report.</p>"; return; }
+  $("report").innerHTML = shown.map(b => {
+    const opp = wbName(b.warband_a === me ? b.warband_b : b.warband_a);
+    let body;
+    if (b.status === "Pending") {
+      body = `<p>Only the winner starts the report. If you lost, wait for ${esc(opp)} to report.</p>
+        <p><button data-act="claim" data-battle="${esc(b.battle_id)}">We won</button></p>`;
+    } else if (b.status === "Reported" && b.winner === me) {
+      body = b.prize_choice
+        ? `<p>You reported the win: ${choiceText(b)}. Waiting for ${esc(opp)} to confirm.</p><p><button data-act="claim" data-battle="${esc(b.battle_id)}">Change my report</button></p>`
+        : `<p><button data-act="claim" data-battle="${esc(b.battle_id)}">Continue the report</button></p>`;
+    } else if (b.status === "Reported") {
+      body = b.prize_choice
+        ? `<p>${esc(wbName(b.winner))} reports a win and chose: ${choiceText(b)}.</p><p><button data-act="review" data-battle="${esc(b.battle_id)}">Review and confirm</button></p>`
+        : `<p>${esc(wbName(b.winner))} has claimed the win and is filling in the result. Check back soon.</p>`;
+    } else if (b.status === "Disputed") {
+      body = "<p>This result is disputed. The group needs to settle it (the sheet's Battles tab can be corrected by hand).</p>";
+    } else {
+      body = `<p>Result confirmed: ${esc(wbName(b.winner))} won (${choiceText(b)}). The aftermath comes next and is not built yet.</p>`;
+    }
+    return `<div data-box="${esc(b.battle_id)}">${battleHeader(b)}${body}<div data-form="${esc(b.battle_id)}"></div></div>`;
+  }).join("<hr>");
+}
+
+function toggleForfeit(form) {
+  const row = form.querySelector("[data-forfeit]");
+  if (!row) return;
+  const choice = (form.querySelector("input[name=choice]:checked") || {}).value;
+  const take = form.querySelector("input[name=takeprize]");
+  const needs = take ? take.checked : choice && choice !== "Stand Ground";
+  row.hidden = !needs;
+}
+
+async function openVictorForm(id, button) {
+  const key = $("groupKey").value, msg = $("message"), me = $("me").value, b = byId(id);
+  if (!key) { msg.textContent = "Enter the group key first."; return; }
+  if (!confirm("Did your warband win this battle?")) return;
+  button.disabled = true; msg.textContent = "Working...";
+  try {
+    const r = await postToScript({ action: "claimVictory", key: key, battle_id: id, warband_id: me });
+    remembered("bdcGroupKey", key);
+    if (r.disputed) { msg.textContent = r.message; await refresh(); renderReport(); return; }
+    const oppId = b.warband_a === me ? b.warband_b : b.warband_a;
+    const [mine, theirs, camp] = await Promise.all([callScript({ action: "getWarband", id: me }), callScript({ action: "getWarband", id: oppId }), callScript({ action: "getLocations" })]);
+    CAMP = camp;
+    const loc = locRow(b.location), landmark = kindOfLocation(b.location) === "landmark", full = loc.used >= loc.slots;
+    const seizable = countingOf(theirs).filter(h => kindOfLocation(h.location) !== "landmark");
+    const radios = [];
+    if (landmark) {
+      radios.push(`<label><input type="radio" name="choice" value="Take Landmark"> Take the landmark (${esc(b.location)})</label>`);
+    } else {
+      radios.push(`<label><input type="radio" name="choice" value="Seize Prize"${full ? " disabled" : ""}> Seize the Prize: ${esc(r.prize_holding)}${full ? " (" + esc(b.location) + " is full)" : ""}</label>`);
+      if (r.hidden_holding) radios.push(`<label><input type="radio" name="choice" value="Seize Hidden Holding"${full ? " disabled" : ""}> Seize your Hidden Holding: ${esc(r.hidden_holding)}${full ? " (location full)" : ""}</label>`);
+      radios.push(`<label><input type="radio" name="choice" value="Seize Enemy Holding"${seizable.length ? "" : " disabled"}> Seize an enemy holding: <select name="seize">${holdingOptions(seizable)}</select>${seizable.length ? "" : " (they have none)"}</label>`);
+    }
+    radios.push(`<label><input type="radio" name="choice" value="Stand Ground" checked> Stand Ground</label>`);
+    const forfeit = countingOf(mine).length >= 5
+      ? `<p data-forfeit hidden>You hold 5 holdings. Forfeit one: <select name="forfeit">${holdingOptions(countingOf(mine))}</select></p>` : "";
+    document.querySelector(`[data-form="${id}"]`).innerHTML = `<form data-kind="victor" data-battle="${esc(id)}">
+      <p>${landmark ? "" : "Prize holding rolled: <b>" + esc(r.prize_holding) + "</b>. "}Location ${esc(b.location)}: ${loc.used} of ${loc.slots} slots used.</p>
+      <p>Treasure points your warband claimed: <input type="number" name="treasure" min="0" value="0" style="width:4em"></p>
+      <p>Enemy Leaders your warband took out: <input type="number" name="leaders" min="0" value="0" style="width:4em"></p>
+      <p>${radios.join("<br>")}</p>${forfeit}
+      <p><button type="submit">Submit the result</button></p></form>`;
+    msg.textContent = "";
+  } catch (err) { msg.textContent = "Could not start the report: " + err.message; button.disabled = false; }
+}
+
+async function openLoserForm(id, button) {
+  const msg = $("message"), me = $("me").value, b = byId(id);
+  button.disabled = true; msg.textContent = "Loading...";
+  try {
+    const [mine, camp] = await Promise.all([callScript({ action: "getWarband", id: me }), callScript({ action: "getLocations" })]);
+    CAMP = camp;
+    const loc = locRow(b.location), full = loc.used >= loc.slots;
+    const canTake = (b.prize_choice === "Seize Enemy Holding" || b.prize_choice === "Stand Ground") && b.prize_holding;
+    const losing = b.prize_choice === "Seize Enemy Holding" ? 1 : 0;
+    const mineList = countingOf(mine).filter(h => h.holding_id !== b.seize_holding_id);
+    const need = countingOf(mine).length - losing >= 5;
+    document.querySelector(`[data-form="${id}"]`).innerHTML = `<form data-kind="loser" data-battle="${esc(id)}">
+      <p>${esc(wbName(b.winner))} won and chose: ${choiceText(b)}. Location ${esc(b.location)}: ${loc.used} of ${loc.slots} slots used.</p>
+      <p>Treasure points your warband claimed: <input type="number" name="treasure" min="0" value="0" style="width:4em"></p>
+      <p>Enemy Leaders your warband took out: <input type="number" name="leaders" min="0" value="0" style="width:4em"></p>
+      ${canTake ? `<p><label><input type="checkbox" name="takeprize"${full ? " disabled" : ""}> Take control of the prize holding: ${esc(b.prize_holding)}${full ? " (" + esc(b.location) + " is full)" : ""}</label></p>` : "<p>There is no prize holding for you to take.</p>"}
+      ${need ? `<p data-forfeit hidden>You hold 5 holdings. Forfeit one: <select name="forfeit">${holdingOptions(mineList)}</select></p>` : ""}
+      <p><button type="submit" data-submit="confirm">Confirm the result</button> <button type="button" data-act="dispute" data-battle="${esc(id)}">Dispute it</button></p></form>`;
+    msg.textContent = "";
+  } catch (err) { msg.textContent = "Could not load the form: " + err.message; button.disabled = false; }
+}
+
+$("report").addEventListener("click", e => {
+  const act = e.target.dataset.act, id = e.target.dataset.battle;
+  if (!act) return;
+  if (act === "claim") openVictorForm(id, e.target);
+  if (act === "review") openLoserForm(id, e.target);
+  if (act === "dispute") disputeBattle(id, e.target);
+});
+$("report").addEventListener("change", e => { const f = e.target.closest("form"); if (f) toggleForfeit(f); });
+
+$("report").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, id = form.dataset.battle, msg = $("message"), key = $("groupKey").value, me = $("me").value;
+  if (!key) { msg.textContent = "Enter the group key first."; return; }
+  const f = name => { const el = form.elements[name]; return el ? el.value : ""; };
+  const forfeitRow = form.querySelector("[data-forfeit]");
+  const forfeit = forfeitRow && !forfeitRow.hidden ? f("forfeit") : "";
+  const button = form.querySelector("button[type=submit]");
+  let payload;
+  if (form.dataset.kind === "victor") {
+    const choice = (form.querySelector("input[name=choice]:checked") || {}).value;
+    payload = { action: "submitResult", key: key, battle_id: id, warband_id: me, choice: choice, treasure: f("treasure"), leaders: f("leaders"),
+      seize_holding_id: choice === "Seize Enemy Holding" ? f("seize") : "", forfeit_holding_id: forfeit };
+  } else {
+    const take = form.elements["takeprize"] && form.elements["takeprize"].checked;
+    if (!confirm("Confirm the result? This updates both rosters.")) return;
+    payload = { action: "confirmResult", key: key, battle_id: id, warband_id: me, treasure: f("treasure"), leaders: f("leaders"), take_prize: !!take, forfeit_holding_id: take ? forfeit : "" };
+  }
+  button.disabled = true; msg.textContent = "Saving...";
+  try {
+    const r = await postToScript(payload);
+    remembered("bdcGroupKey", key);
+    msg.textContent = form.dataset.kind === "victor" ? "Result submitted. Now your opponent confirms it." : confirmedText(r);
+    await refresh(); renderReport();
+  } catch (err) { msg.textContent = "Could not save: " + err.message; button.disabled = false; }
+});
+
+function confirmedText(r) {
+  const bits = ["Result confirmed."];
+  if (r.winner_gained) bits.push("The winner gained " + r.winner_gained + ".");
+  if (r.seized) bits.push("The winner seized " + r.seized + ".");
+  if (r.loser_gained) bits.push("The loser took " + r.loser_gained + ".");
+  Object.keys(r.stronghold_upgrade_due || {}).forEach(id => { if (r.stronghold_upgrade_due[id]) bits.push(wbName(id) + " has fought battle " + r.battles_fought[id] + ": pick a stronghold upgrade."); });
+  return bits.join(" ");
+}
+
+async function disputeBattle(id, button) {
+  const key = $("groupKey").value, msg = $("message");
+  if (!key) { msg.textContent = "Enter the group key first."; return; }
+  if (!confirm("Dispute this result? The battle will be flagged for the group to settle.")) return;
+  button.disabled = true;
+  try {
+    await postToScript({ action: "disputeResult", key: key, battle_id: id, warband_id: $("me").value });
+    msg.textContent = "Marked as disputed.";
+    await refresh(); renderReport();
+  } catch (err) { msg.textContent = "Could not dispute: " + err.message; button.disabled = false; }
 }
 
 function showResult(r) {
@@ -121,7 +300,7 @@ async function refresh() {
   fillOpponents(); fillLocations(); showPending();
 }
 
-$("me").addEventListener("change", () => { fillOpponents(); fillLocations(); });
+$("me").addEventListener("change", () => { fillOpponents(); fillLocations(); renderReport(); });
 $("loc").addEventListener("change", locChanged);
 
 $("go").addEventListener("click", async () => {
@@ -135,7 +314,7 @@ $("go").addEventListener("click", async () => {
     remembered("bdcGroupKey", key); remembered("bdcMyWarband", me.warband_id);
     msg.textContent = "Challenge issued.";
     showResult(res);
-    await refresh();
+    await refresh(); renderReport();
   } catch (err) { msg.textContent = "Could not issue the challenge: " + err.message; }
   $("go").disabled = false;
 });
@@ -151,7 +330,7 @@ $("pending").addEventListener("click", async e => {
     await postToScript({ action: "cancelBattle", key: key, battle_id: id });
     remembered("bdcGroupKey", key);
     msg.textContent = "Battle " + id + " cancelled.";
-    await refresh();
+    await refresh(); renderReport();
   } catch (err) { msg.textContent = "Could not cancel: " + err.message; e.target.disabled = false; }
 });
 
@@ -165,7 +344,7 @@ $("pending").addEventListener("click", async e => {
     const mine = remembered("bdcMyWarband");
     if (mine && WARBANDS.some(w => w.warband_id === mine)) $("me").value = mine;
     $("groupKey").value = remembered("bdcGroupKey");
-    await refresh();
+    await refresh(); renderReport();
     $("app").hidden = false; status.hidden = true;
   } catch (err) { status.textContent = "Could not load: " + err.message; }
 })();
