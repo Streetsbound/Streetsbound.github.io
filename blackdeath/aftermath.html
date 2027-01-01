@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Aftermath</title></head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Aftermath</h1>
+<p>Steps 2 and 3 of the aftermath: injuries, experience and advancement. Pick your warband and a battle whose result has been confirmed.</p>
+<p id="status">Loading...</p>
+
+<div id="app" hidden>
+<p>Warband: <select id="me"></select></p>
+<p>Group key: <input id="groupKey" type="password" size="20"></p>
+<p>Battle: <select id="battle"></select> <button id="load">Open</button></p>
+<p id="message"></p>
+<div id="body"></div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI6-VzhDRUPY6lNG6F7Xf24Nu3MGZWgi3MrWIIraKbu2jb-YZWaKnKmz1fxZ5ntFCY/exec";
+
+async function callScript(params) {
+  const res = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+async function postToScript(payload) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.some(x => x !== "")) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some(x => x !== "")) rows.push(row);
+  const h = rows.shift().map(x => x.trim());
+  return rows.map(r => { const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim()); return o; });
+}
+async function loadCSV(path) { const r = await fetch(path, { cache: "no-store" }); if (!r.ok) throw new Error(path + " (" + r.status + ")"); return parseCSV(await r.text()); }
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function remembered(key, value) { try { if (value === undefined) return localStorage.getItem(key) || ""; localStorage.setItem(key, value); } catch (e) { return ""; } }
+const $ = id => document.getElementById(id);
+
+let WARBANDS = [], BATTLES = [], UNITS = {}, INJ = [], SKILLS = [], SPELLS = [];
+let STATE = null, WB = null;   // STATE = getAftermath result, WB = getWarband result
+const wbName = id => (WARBANDS.filter(w => w.warband_id === id)[0] || {}).warband_name || id;
+
+function rollMatchesText(text, roll) {
+  return String(text).split(",").some(p => { const m = p.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); return m && roll >= Number(m[1]) && roll <= Number(m[2] || m[1]); });
+}
+function injuryName(table, roll) {
+  const r = INJ.filter(x => x.Table === table && rollMatchesText(x.Roll, Number(roll)))[0];
+  return r ? r.Name : "?";
+}
+const fighterById = id => STATE.fighters.filter(f => f.fighter_id === id)[0] || {};
+const active = f => String(f.status || "Active") === "Active";
+const stars = n => n;
+
+function say(text) { $("message").textContent = text; }
+
+async function act(button, payload, okText) {
+  const key = $("groupKey").value;
+  if (!key) { say("Enter the group key first."); return; }
+  button.disabled = true; say("Working...");
+  try {
+    const res = await postToScript(Object.assign({ key: key, battle_id: STATE.battle.battle_id, warband_id: $("me").value }, payload));
+    remembered("bdcGroupKey", key);
+    await reload();
+    say(okText || "Done.");
+    return res;
+  } catch (err) { say("Could not do that: " + err.message); button.disabled = false; }
+}
+
+async function reload() {
+  const wbId = $("me").value, id = STATE.battle.battle_id;
+  [STATE, WB] = await Promise.all([callScript({ action: "getAftermath", battle_id: id, warband_id: wbId }), callScript({ action: "getWarband", id: wbId })]);
+  render();
+}
+
+function render() {
+  const b = STATE.battle, body = $("body");
+  let h = `<h2>${esc(b.battle_id)}: ${esc(wbName(b.warband_a))} vs ${esc(wbName(b.warband_b))}</h2>
+    <p>Scenario ${esc(b.scenario)}. Winner: ${esc(wbName(b.winner))}. ${b.winner === $("me").value ? "You won." : "You lost, so each fighter who took part rolls Lessons Learned."}</p>`;
+  if (STATE.done) { body.innerHTML = h + "<p>You have closed this aftermath.</p>"; return; }
+  if (!STATE.step2_done) h += renderStep2();
+  else if (!STATE.step3_done) h += "<p>Step 2 (injuries) is finished.</p>" + renderStep3();
+  else h += "<p>Steps 2 and 3 are finished.</p>" + renderAdvances();
+  body.innerHTML = h;
+  wire();
+}
+
+// ----- step 2 -----
+function injuryRows() { return STATE.rows.filter(r => ["STEP2", "STEP3", "DONE"].indexOf(r.table) < 0); }
+
+function renderStep2() {
+  const rows = injuryRows();
+  let h = "<h3>Step 2: Injuries</h3>";
+  if (!rows.length) {
+    const fighters = STATE.fighters.filter(active);
+    h += "<p>Tick every fighter of yours who was taken down. The server rolls their injuries.</p><table border='1' cellpadding='3' cellspacing='0'><tr><th>Taken down</th><th>Fighter</th><th>Unit</th></tr>" +
+      fighters.map(f => `<tr><td><input type="checkbox" data-down="${esc(f.fighter_id)}"></td><td>${esc(f.fighter_name)}</td><td>${esc(f.unit_name)}</td></tr>`).join("") + "</table>";
+    h += `<p><button id="rollInj">Roll injuries</button> (tick nobody if no one was taken down)</p>`;
+    return h;
+  }
+  h += "<table border='1' cellpadding='3' cellspacing='0'><tr><th>Fighter</th><th>Table</th><th>Roll</th><th>Result</th><th></th></tr>";
+  rows.forEach(r => {
+    const f = fighterById(r.fighter_id), rolls = String(r.rolls).split(",");
+    let rollCell = "", result = "", action = "";
+    if (r.state === "Rolled") {
+      if (rolls.length > 1) {
+        rollCell = rolls.map((x, i) => `<label><input type="radio" name="pick-${esc(r.fighter_id)}" value="${i}"${i === 0 ? " checked" : ""}> ${esc(x)}: ${esc(injuryName(r.table, x))}</label>`).join("<br>") + "<br>(Too Cunning to Die: keep one)";
+      } else rollCell = `${esc(rolls[0])}: ${esc(injuryName(r.table, rolls[0]))}`;
+      action = `<button data-settle="${esc(r.fighter_id)}" data-multi="${rolls.length > 1 ? 1 : 0}">Apply</button>` +
+        (STATE.has_kit && r.kit_used !== "Y" ? ` <button data-kit="${esc(r.fighter_id)}">Use Physician's Kit (re-roll)</button>` : "");
+    } else if (r.state === "Test") {
+      rollCell = esc(rolls[0]) + ": killed";
+      result = "Supernatural Healing: make a Willpower test.";
+      action = `<button data-test="pass" data-fid="${esc(r.fighter_id)}">Passed</button> <button data-test="fail" data-fid="${esc(r.fighter_id)}">Failed</button>`;
+    } else { rollCell = esc(rolls[0]); result = esc(r.result) + (Number(r.bonus_xp) ? " (+" + r.bonus_xp + " bonus XP at step 3)" : ""); }
+    h += `<tr><td>${esc(f.fighter_name)}${f.status === "Dead" ? " (dead)" : ""}</td><td>${esc(r.table)}</td><td>${rollCell}</td><td>${result}</td><td>${action}</td></tr>`;
+  });
+  h += "</table>";
+  if (rows.every(r => r.state === "Applied")) {
+    const units = UNITS;
+    const leaderDead = rows.some(r => { const f = fighterById(r.fighter_id); return f.status === "Dead" && (units[f.unit_name] || {}).Type === "Leader"; });
+    const champs = STATE.fighters.filter(f => active(f) && (units[f.unit_name] || {}).Type === "Champion");
+    if (leaderDead && champs.length) {
+      h += `<p>Your Leader was killed. A Champion may assume command (they roll Burden of Command XP each aftermath): <select id="assume"><option value="">Choose...</option><option value="none">Nobody</option>` +
+        champs.map(c => `<option value="${esc(c.fighter_id)}">${esc(c.fighter_name)} (${esc(c.unit_name)})</option>`).join("") + "</select></p>";
+    }
+    h += `<p><button id="finish2">Finish step 2</button></p>`;
+  }
+  return h;
+}
+
+// ----- step 3 -----
+function renderStep3() {
+  const fighters = STATE.fighters.filter(active);
+  let h = `<h3>Step 3: Experience</h3><p>Tick each fighter who took part in the battle. Beasts, Thralls and fighters who cannot earn experience are handled by the server. The server rolls Surviving, Lessons Learned (if you lost), Fast Learner, Burden of Command and the Enchanted Coin Purse. Enter the takedowns (5 XP each) and any other bonus XP the scenario or twist gave.</p>
+    <table border="1" cellpadding="3" cellspacing="0"><tr><th>Took part</th><th>Fighter</th><th>Enemies taken down</th><th>Bonus XP</th></tr>`;
+  fighters.forEach(f => {
+    const id = esc(f.fighter_id);
+    h += `<tr><td><input type="checkbox" data-part="${id}" checked></td><td>${esc(f.fighter_name)} (${esc(f.unit_name)})</td><td><input type="number" min="0" value="0" size="3" data-down-n="${id}"></td><td><input type="number" min="0" value="0" size="3" data-bonus="${id}"></td></tr>`;
+  });
+  return h + `</table><p><button id="rollXp">Roll experience</button></p>`;
+}
+
+function renderAdvances() {
+  const mine = STATE.advances;
+  const pending = mine.filter(a => a.status === "Pending"), done = mine.filter(a => a.status === "Done");
+  let h = "<h3>Advancement</h3>";
+  if (done.length) h += "<ul>" + done.map(a => `<li>${esc(fighterById(a.fighter_id).fighter_name)}: ${esc(a.detail)}</li>`).join("") + "</ul>";
+  if (!mine.length) h += "<p>Nobody ranked up.</p>";
+  pending.forEach(a => {
+    const f = fighterById(a.fighter_id), roll = Number(a.roll);
+    const opts = roll === 1 ? ["Initiative", "Willpower"] : roll === 5 ? ["Blade", "Bow"] : ["Skill", "Spell", "Initiative", "Willpower", "Move", "Life", "Blade", "Bow"];
+    const label = roll === 1 ? "Wits (Initiative or Willpower +1)" : roll === 5 ? "Combat Prowess (improve Blade or Bow by 1, best 2+)" : "Fated (a skill, a spell if a Wizard or Priest, or any other result)";
+    h += `<p><b>${esc(f.fighter_name)}</b> rolled ${roll}: ${label}<br><select data-adv-choice="${esc(a.advance_id)}">` + opts.map(o => `<option>${o}</option>`).join("") + "</select> ";
+    if (roll === 6) h += `<select data-adv-skill="${esc(a.advance_id)}">${skillOptions(f)}</select> <select data-adv-spell="${esc(a.advance_id)}">${spellOptions(f)}</select> `;
+    h += `<button data-adv="${esc(a.advance_id)}">Confirm</button></p>`;
+  });
+  if (!pending.length) h += `<p><button id="finishAll">Close my aftermath</button> (temporary: the remaining steps, exploration, income and so on, are not built yet)</p>`;
+  return h;
+}
+function skillOptions(f) {
+  const u = UNITS[f.unit_name] || {};
+  const held = new Set(WB.fighters.filter(active).flatMap(x => x.skills.map(s => s.skill_name)));
+  const list = SKILLS.filter(s => s.Code === u.Skills && !held.has(s["Skill Name"]));
+  return list.length ? list.map(s => `<option>${esc(s["Skill Name"])}</option>`).join("") : "<option value=''>(no skills available)</option>";
+}
+function spellOptions(f) {
+  const u = UNITS[f.unit_name] || {};
+  const lores = String(u["Spell Lores"] || "").split(";").map(x => x.trim()).filter(x => x);
+  if (!lores.length) return "<option value=''>(not a caster)</option>";
+  const wf = WB.fighters.filter(x => x.fighter_id === f.fighter_id)[0], known = new Set(((wf && wf.spells) || []).map(s => s.spell_name));
+  return SPELLS.filter(s => lores.indexOf(s["Spell Lore"]) >= 0 && !known.has(s["Spell Name"])).map(s => `<option>${esc(s["Spell Name"])}</option>`).join("");
+}
+
+// ----- wiring -----
+function wire() {
+  const body = $("body");
+  if ($("rollInj")) $("rollInj").onclick = e => {
+    const ids = Array.from(body.querySelectorAll("[data-down]")).filter(c => c.checked).map(c => c.dataset.down);
+    if (!ids.length) { act(e.target, { action: "finishInjuries" }, "No fighters were taken down. Step 2 finished."); return; }
+    act(e.target, { action: "startInjuries", fighter_ids: ids }, "Injuries rolled.");
+  };
+  body.querySelectorAll("[data-settle]").forEach(b => b.onclick = e => {
+    const id = b.dataset.settle;
+    let payload = { action: "settleInjury", fighter_id: id, choice: "keep" };
+    if (b.dataset.multi === "1") { const r = body.querySelector(`input[name="pick-${id}"]:checked`); payload = { action: "settleInjury", fighter_id: id, choice: "pick", index: r ? Number(r.value) : 0 }; }
+    act(b, payload, "Injury applied.");
+  });
+  body.querySelectorAll("[data-kit]").forEach(b => b.onclick = () => { if (confirm("Use a Physician's Kit? It is used up and the injury roll is made again.")) act(b, { action: "settleInjury", fighter_id: b.dataset.kit, choice: "kit" }, "Re-rolled."); });
+  body.querySelectorAll("[data-test]").forEach(b => b.onclick = () => act(b, { action: "settleInjury", fighter_id: b.dataset.fid, choice: "test_" + b.dataset.test }, "Done."));
+  if ($("finish2")) $("finish2").onclick = e => {
+    const sel = $("assume");
+    if (sel && !sel.value) { say("Choose a Champion to assume command, or Nobody."); return; }
+    act(e.target, { action: "finishInjuries", assume_champion_id: sel ? sel.value : "" }, "Step 2 finished.");
+  };
+  if ($("rollXp")) $("rollXp").onclick = async e => {
+    const fighters = STATE.fighters.filter(active).map(f => ({
+      fighter_id: f.fighter_id,
+      took_part: body.querySelector(`[data-part="${f.fighter_id}"]`).checked,
+      takedowns: Number(body.querySelector(`[data-down-n="${f.fighter_id}"]`).value) || 0,
+      bonus_xp: Number(body.querySelector(`[data-bonus="${f.fighter_id}"]`).value) || 0
+    }));
+    const res = await act(e.target, { action: "rollExperience", fighters: fighters }, "Experience rolled.");
+    if (res) {
+      $("body").insertAdjacentHTML("beforeend", "<h3>Experience earned</h3><ul>" + res.fighters.map(r => `<li>${esc(r.fighter_name)}: +${r.xp_gain} XP (${esc(r.parts.join(", "))})${r.ranks_gained ? ", ranked up " + r.ranks_gained + " time(s)" : ""}</li>`).join("") + "</ul>" +
+        (res.coin_purse_silver ? `<p>Enchanted Coin Purse: +${res.coin_purse_silver} silver.</p>` : ""));
+    }
+  };
+  body.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
+    const id = b.dataset.adv, choice = body.querySelector(`[data-adv-choice="${id}"]`).value;
+    const sk = body.querySelector(`[data-adv-skill="${id}"]`), sp = body.querySelector(`[data-adv-spell="${id}"]`);
+    act(b, { action: "resolveAdvance", advance_id: id, choice: choice, skill_name: sk ? sk.value : "", spell_name: sp ? sp.value : "" }, "Advancement applied.");
+  });
+  if ($("finishAll")) $("finishAll").onclick = e => act(e.target, { action: "finishAftermath" }, "Aftermath closed.");
+}
+
+function fillBattles() {
+  const me = $("me").value;
+  const mine = BATTLES.filter(b => (b.warband_a === me || b.warband_b === me) && (b.status === "Confirmed" || b.status === "Complete"));
+  $("battle").innerHTML = mine.length
+    ? mine.map(b => `<option value="${esc(b.battle_id)}">${esc(b.battle_id)}: vs ${esc(wbName(b.warband_a === me ? b.warband_b : b.warband_a))} (${esc(b.status)})</option>`).join("")
+    : "<option value=''>No confirmed battles</option>";
+}
+
+(async function () {
+  const status = $("status");
+  try {
+    const [list, battles, units, inj, skills, spells] = await Promise.all([callScript({ action: "listWarbands" }), callScript({ action: "listBattles" }),
+      loadCSV("data/units.csv"), loadCSV("data/injury_tables.csv"), loadCSV("data/skills.csv"), loadCSV("data/spells.csv")]);
+    WARBANDS = list; BATTLES = battles; INJ = inj; SKILLS = skills; SPELLS = spells;
+    units.forEach(u => UNITS[u["Unit Name"]] = u);
+    $("me").innerHTML = WARBANDS.map(w => `<option value="${esc(w.warband_id)}">${esc(w.warband_name)}</option>`).join("");
+    const mine = remembered("bdcMyWarband"); if (mine && WARBANDS.some(w => w.warband_id === mine)) $("me").value = mine;
+    $("groupKey").value = remembered("bdcGroupKey");
+    fillBattles();
+    $("me").addEventListener("change", () => { fillBattles(); $("body").innerHTML = ""; });
+    $("load").addEventListener("click", async () => {
+      if (!$("battle").value) { say("No confirmed battle to open."); return; }
+      say("Loading...");
+      try {
+        const id = $("battle").value, wbId = $("me").value;
+        [STATE, WB] = await Promise.all([callScript({ action: "getAftermath", battle_id: id, warband_id: wbId }), callScript({ action: "getWarband", id: wbId })]);
+        say(""); render();
+      } catch (err) { say("Could not load: " + err.message); }
+    });
+    status.hidden = true; $("app").hidden = false;
+  } catch (err) { status.textContent = "Could not load: " + err.message; }
+})();
+</script>
+</body>
+</html>
