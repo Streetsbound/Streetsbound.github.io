@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Locations</title></head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Locations</h1>
+<p>Each location has slots for holdings. The warband with the most holdings in a location controls it (at least 2, and strictly more than anyone else; ties mean nobody). Landmarks have one slot. Strongholds never count.</p>
+
+<p id="status">Loading...</p>
+<div id="problems"></div>
+<div id="view"></div>
+
+<script>
+// Paste your Apps Script web app URL (it ends in /exec) between the quotes:
+const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+async function callScript(params) {
+  const res = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function table(rows, landmark) {
+  const head = landmark
+    ? "<tr><th>Landmark</th><th>Home faction</th><th>Held by</th><th>Bonus for the home faction</th><th>If another faction holds it</th></tr>"
+    : "<tr><th>Location</th><th>Slots</th><th>Holdings</th><th>Controlled by</th><th>Bonus</th></tr>";
+  const body = rows.map(l => {
+    const holders = l.holders.map(h => `<a href="warband.html?id=${encodeURIComponent(h.warband_id)}">${esc(h.warband_name)}</a> x${h.count}`).join(", ") || "-";
+    const ctl = l.controller_id ? `<a href="warband.html?id=${encodeURIComponent(l.controller_id)}"><b>${esc(l.controller_name)}</b></a>` : "nobody";
+    return landmark
+      ? `<tr><td>${esc(l.location)}</td><td>${esc(l.home_faction)}</td><td>${ctl}</td><td>${esc(l.bonus)}</td><td>${esc(l.rival_bonus)}</td></tr>`
+      : `<tr><td>${esc(l.location)}</td><td>${l.used} of ${l.slots}${l.over_capacity ? " (OVER)" : ""}</td><td>${holders}</td><td>${ctl}</td><td>${esc(l.bonus) || "(none)"}</td></tr>`;
+  }).join("");
+  return `<table border="1" cellpadding="4" cellspacing="0">${head}${body}</table>`;
+}
+
+(async function () {
+  const status = document.getElementById("status");
+  if (SCRIPT_URL.startsWith("PASTE_")) { status.textContent = "Set SCRIPT_URL near the top of this file first."; return; }
+  try {
+    const data = await callScript({ action: "getLocations" });
+    const regular = data.locations.filter(l => String(l.kind).toLowerCase() !== "landmark");
+    const landmarks = data.locations.filter(l => String(l.kind).toLowerCase() === "landmark");
+    document.getElementById("view").innerHTML = "<h2>Locations</h2>" + table(regular, false) + "<h2>Landmarks</h2>" + table(landmarks, true);
+    if (data.problems.length) document.getElementById("problems").innerHTML = "<p>Problems to fix in the Holdings tab:</p><ul>" + data.problems.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>";
+    status.hidden = true;
+  } catch (err) { status.textContent = "Could not load: " + err.message; }
+})();
+</script>
+</body>
+</html>
