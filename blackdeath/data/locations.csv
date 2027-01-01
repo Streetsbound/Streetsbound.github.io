@@ -1,0 +1,16 @@
+Location,Kind,Slots,Home Faction,Bonus,Bonus Flag,Rival Bonus
+Aschenmarkt,Regular,5,,Sell stash wargear for 3/4 of its cost instead of half (round down),sell_stash_75,
+Ausländerkirche,Regular,5,,When you roll on the Relic table roll twice and pick one result,relic_roll_twice,
+Volksoper,Regular,5,,Hire one fighter per Downtime for 10 silver less,hire_discount_10,
+Maximilianssäule,Regular,5,,At the start of each battle pick one friendly fighter. It has +1 Willpower for that battle,battle_willpower_1,
+Galgentanzstraße,Regular,5,,"Once per aftermath, a Killed result becomes Full Recovery on a 6+",killed_recovery_6,
+Große Brücke,Regular,5,,+2d6 silver at Collect Income,income_2d6,
+Hochzeitsturm,Regular,5,,Gain 1 exploration re-roll in each aftermath,exploration_reroll,
+Gerberviertel,Regular,5,,,,
+Hafenviertel,Regular,5,,,,
+Totengräberviertel,Regular,5,,,,
+The Great Cistern of the Rotting Sewers,Landmark,1,Verminkin,Giant Rats cost 10s less and a Giant Rat in the scouting party gives a units-dice exploration re-roll,landmark_verminkin,"+10 silver, or +1 XP on one fighter, at each aftermath (holder's choice)"
+The Halls of Schwarzer Berthold,Landmark,1,Guild Mercenaries,Blackpowder Pistols and Rifles cost 10s less,landmark_guild,"+10 silver, or +1 XP on one fighter, at each aftermath (holder's choice)"
+The Ossuary of the Bleeding Saints,Landmark,1,Death Covens,"Once per aftermath, if your warband took down at least one enemy fighter this battle, one of your Thralls that would be Killed is replaced by a new copy at 0 XP keeping its wargear",landmark_death,"+10 silver, or +1 XP on one fighter, at each aftermath (holder's choice)"
+The Chantry of the Profane Litany,Landmark,1,Blighted Cloister,"Once per aftermath, sacrifice 1 Dreg Cultist to recruit a Rot Demon for 50s, 1 Darkcloven Beastman to recruit a Demonic Rotspawn for 50s, or 3 Dreg Cultists to recruit a Demonic Rot-Colossal for 80s. You must still have at least 5 Henchmen afterward",landmark_blighted,"+10 silver, or +1 XP on one fighter, at each aftermath (holder's choice)"
+The Tower of Echoes,Landmark,1,Nachtwraiths,Wraiths cost 10s less,landmark_nachtwraiths,"+10 silver, or +1 XP on one fighter, at each aftermath (holder's choice)"
