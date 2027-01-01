@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Leaderboard</title></head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Leaderboard</h1>
+
+<p id="status">Loading...</p>
+<div id="view"></div>
+
+<h2>How points are scored</h2>
+<ul>
+<li>+1 for playing a scenario</li>
+<li>+1 for winning</li>
+<li>+1 more for winning with an underdog bonus</li>
+<li>+1 for defending a location (winning a battle at a location you controlled when it was set up)</li>
+<li>+1 per enemy Leader taken out</li>
+<li>+1 for every 5 treasures claimed</li>
+<li>+1 per location or landmark you control right now</li>
+</ul>
+<p>Ties go to the higher warband rating. Only confirmed battles count.</p>
+
+<script>
+// Paste your Apps Script web app URL (it ends in /exec) between the quotes:
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI6-VzhDRUPY6lNG6F7Xf24Nu3MGZWgi3MrWIIraKbu2jb-YZWaKnKmz1fxZ5ntFCY/exec";
+
+async function callScript(params) {
+  const res = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+(async function () {
+  const status = document.getElementById("status");
+  if (SCRIPT_URL.startsWith("PASTE_")) { status.textContent = "Set SCRIPT_URL near the top of this file first."; return; }
+  try {
+    const rows = await callScript({ action: "getLeaderboard" });
+    if (!rows.length) { status.textContent = "No warbands yet."; return; }
+    const head = "<tr><th>#</th><th>Warband</th><th>Player</th><th>Faction</th><th>Points</th><th>Played</th><th>Wins</th><th>Underdog wins</th><th>Defended</th><th>Leaders</th><th>Treasure</th><th>Locations</th><th>Rating</th></tr>";
+    const body = rows.map(r => { const b = r.breakdown;
+      return `<tr><td>${r.rank}</td><td><a href="warband.html?id=${encodeURIComponent(r.warband_id)}">${esc(r.warband_name)}</a></td><td>${esc(r.player)}</td><td>${esc(r.faction)}</td><td><b>${r.points}</b></td><td>${b.played}</td><td>${b.wins}</td><td>${b.underdog}</td><td>${b.defended}</td><td>${b.leaders}</td><td>${b.treasure}</td><td>${b.locations}</td><td>${r.rating}</td></tr>`; }).join("");
+    document.getElementById("view").innerHTML = `<table border="1" cellpadding="4" cellspacing="0">${head}${body}</table>`;
+    status.hidden = true;
+  } catch (err) { status.textContent = "Could not load: " + err.message; }
+})();
+</script>
+</body>
+</html>
